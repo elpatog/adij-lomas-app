@@ -240,7 +240,7 @@
       REGLAMENTO_FUTSAL_PDF: 'https://drive.google.com/file/d/1s5FY-Q-DGcA72Qhwyy7EjG8E8p-rtZzH/view'
     };
     let TORNEOS = [];
-    let DATA = { infantil: { zonas: {} }, futsal: { grupos: {} } };
+    let DATA = { infantil: { zonas: {}, copas: {} }, futsal: { grupos: {} } };
     let HIST_IDX = { infantil: { A: [], B: [], C: [], D: [] }, futsal: { G1: [], G2: [], INT: [] } };
     let ALL_CLUBS = [];
 
@@ -251,6 +251,8 @@
       prevPage: 'home',
       league: 'infantil',
       zone: 'A',
+      infTourney: '',
+      futTourney: '',
       cat: 'GENERAL',
       resGroup: 'A',
       resFechaIdx: 0,
@@ -458,6 +460,30 @@
       return out;
     }
 
+    function parseCopaPremios(rows) {
+      const out = [];
+      for (const r of rows) {
+        const cat = (r[3] || '').trim();
+        if (!/^\d{2,4}$/.test(cat)) continue;
+        const oro = (r[5] || '').trim();
+        const plata = (r[7] || '').trim();
+        const bronce = (r[9] || '').trim();
+        if (oro || plata || bronce) out.push({ cat, oro, plata, bronce });
+      }
+      return out;
+    }
+
+    function parseCopaFinales(rows) {
+      const out = [];
+      for (const r of rows) {
+        const h = (r[2] || '').trim();
+        const cat = (r[4] || '').trim();
+        const a = (r[6] || '').trim();
+        if (h && a && /^\d{2,4}$/.test(cat)) out.push({ cat, h, a });
+      }
+      return out;
+    }
+
     function fechaNum(title) {
       const m = String(title || '').match(/FECHA\s+(\d+)/i);
       return m ? parseInt(m[1], 10) : 0;
@@ -498,9 +524,21 @@
           }
         }
 
-        // Load active Infantil tournaments
+        // Load active Infantil tournaments (LIGA + COPA)
         const infActive = TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid);
-        await Promise.all(infActive.map(async t => {
+        const infCopas = infActive.filter(t => t.tipo === 'COPA');
+        await Promise.all(infCopas.map(async t => {
+          const [premRows, finRows] = await Promise.all([
+            fetchSheetCSV(t.tablasSid, 'sheet=PREMIOS').catch(() => []),
+            fetchSheetCSV(t.tablasSid, 'sheet=FINAL').catch(() => [])
+          ]);
+          DATA.infantil.copas[t.nombre] = {
+            premios: parseCopaPremios(premRows),
+            finales: parseCopaFinales(finRows)
+          };
+        }));
+        const infLigas = infActive.filter(t => t.tipo !== 'COPA');
+        await Promise.all(infLigas.map(async t => {
           const z = t.divisional;
           const [genRows, catRows] = await Promise.all([
             fetchSheetCSV(t.tablasSid, `sheet=GENERAL ${z}`).catch(() => []),
@@ -725,6 +763,7 @@
     function setResGroup(g) { state.resGroup = g; state.resFechaIdx = 0; state.expandedMatches = {}; render(); }
     function setResFechaIdx(idx) { state.resFechaIdx = Math.max(0, parseInt(idx, 10) || 0); state.expandedMatches = {}; render(); }
     function setDocsBranch(b) { state.docsBranch = b; render(); }
+    function setInfTourney(name) { state.infTourney = name; render(); }
     function toggleMatch(key) { state.expandedMatches[key] = !state.expandedMatches[key]; render(); }
 
     function updateSearch(val) {
@@ -851,8 +890,60 @@
         </div>`;
     }
 
+    function renderCopaView(name, copaData) {
+      const premios = copaData?.premios || [];
+      const finales = copaData?.finales || [];
+      return `
+        <div class="space-y-4">
+          <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+            <div class="px-4 py-3 flex items-center justify-between" style="background-color:#001b49;color:#ffffff;">
+              <span class="text-sm font-extrabold">${escapeHtml(name)} · Campeones</span>
+              <span class="text-xs font-bold adij-gold-text">Oro · Plata · Bronce</span>
+            </div>
+            <div class="divide-y bdr-main">
+              ${premios.length ? premios.map(p => `
+                <div class="p-3.5 space-y-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wider adij-accent-text">Categoría ${escapeHtml(formatCatLabel(p.cat))}</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[['Oro', p.oro, 'medal-1'], ['Plata', p.plata, 'medal-2'], ['Bronce', p.bronce, 'medal-3']].map(([lbl, club, cls]) => `
+                      <div class="rounded-xl surf-inset border p-2 text-center space-y-1">
+                        <span class="${cls} inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold">${lbl}</span>
+                        <div class="flex justify-center">${club ? crestHtml(club, 26) : ''}</div>
+                        <div class="text-[11px] font-bold txt-main leading-tight line-clamp-2">${escapeHtml(club || '-')}</div>
+                      </div>`).join('')}
+                  </div>
+                </div>`).join('') : '<div class="p-5 text-center text-sm txt-muted">Sin premios cargados todavía.</div>'}
+            </div>
+          </div>
+          ${finales.length ? `
+            <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+              <div class="px-4 py-2.5 text-sm font-extrabold" style="background-color:#1f497d;color:#ffffff;">Finales</div>
+              <div class="divide-y bdr-main">
+                ${finales.map(f => `
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-1 min-w-0">${crestHtml(f.h, 24)}<span class="text-xs font-bold truncate">${escapeHtml(f.h)}</span></div>
+                    <span class="px-2 py-0.5 rounded-lg surf-inset border text-[11px] font-extrabold shrink-0">${escapeHtml(formatCatLabel(f.cat))}</span>
+                    <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0"><span class="text-xs font-bold truncate text-right">${escapeHtml(f.a)}</span>${crestHtml(f.a, 24)}</div>
+                  </div>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
+
     function renderStandings() {
       const isInf = state.league === 'infantil';
+      const infTourneys = [...new Set(TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid).map(t => t.nombre))];
+      if (isInf && infTourneys.length && !infTourneys.includes(state.infTourney)) state.infTourney = infTourneys[0];
+      const tourneyBar = (isInf && infTourneys.length > 1) ? `
+        <div class="flex flex-wrap gap-1.5">
+          ${infTourneys.map(tn => {
+            const act = state.infTourney === tn;
+            return `<button onclick="setInfTourney(${jsArg(tn)})" class="px-3 py-2 rounded-xl text-xs font-extrabold transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
+          }).join('')}
+        </div>` : '';
+      if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
+        return `<h2 class="text-lg font-extrabold px-0.5">Tablas de Posiciones</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}`;
+      }
       const zones = isInf ? ['A','B','C','D'] : Object.keys(DATA.futsal.grupos);
       let cats = [], rows = [];
       if (isInf) {
@@ -873,6 +964,7 @@
       return `
         <h2 class="text-lg font-extrabold px-0.5">Tablas de Posiciones</h2>
         ${renderLeagueSwitch()}
+        ${tourneyBar}
         <div class="grid ${isInf ? 'grid-cols-4' : (zones.length === 4 ? 'grid-cols-4' : 'grid-cols-2')} gap-2">
           ${zones.map(z => {
             const dc = divColor(z), active = state.zone === z;
