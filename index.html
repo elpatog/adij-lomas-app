@@ -1394,7 +1394,7 @@
     function render() {
       const main = document.getElementById('main-content');
       if (state.loading) {
-        main.innerHTML = `<div class="surf-card border rounded-2xl p-8 text-center space-y-2 shadow-sm"><div class="text-sm font-extrabold">Cargando datos en vivo…</div><div class="text-xs txt-muted">Conectando con ADIJ_ADMIN</div></div>`;
+        main.innerHTML = `<div class="adij-header rounded-3xl p-8 text-center space-y-3 shadow-md border border-[#ccb51b]/60"><img src="assets/adij-logo.webp" alt="ADIJ Lomas" class="adij-crest-wrap w-28 h-28 mx-auto object-contain animate-pulse" /><div class="text-base font-extrabold text-white">ADIJ Lomas</div><div class="text-xs font-semibold adij-gold-text">Cargando datos en vivo…</div></div>`;
         return;
       }
       if (state.error) {
