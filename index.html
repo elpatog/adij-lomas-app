@@ -252,6 +252,7 @@
       league: 'infantil',
       zone: 'A',
       infTourney: '',
+      copaStage: 'finales',
       futTourney: '',
       cat: 'GENERAL',
       resGroup: 'A',
@@ -469,17 +470,20 @@
         const plata = (r[7] || '').trim();
         const bronce = (r[9] || '').trim();
         if (oro || plata || bronce) out.push({ cat, oro, plata, bronce });
+        if (out.length >= 8) break; // Only first 8 categories (13..20)
       }
       return out;
     }
 
-    function parseCopaFinales(rows) {
+    function parseCopaMatches(rows) {
       const out = [];
       for (const r of rows) {
         const h = (r[2] || '').trim();
+        const sh = (r[3] || '').trim();
         const cat = (r[4] || '').trim();
+        const sa = (r[5] || '').trim();
         const a = (r[6] || '').trim();
-        if (h && a && /^\d{2,4}$/.test(cat)) out.push({ cat, h, a });
+        if (h && a && /^\d{2,4}$/.test(cat)) out.push({ cat, h, a, sh, sa });
       }
       return out;
     }
@@ -543,13 +547,17 @@
         const infActive = TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid);
         const infCopas = infActive.filter(t => t.tipo === 'COPA');
         await Promise.all(infCopas.map(async t => {
-          const [premRows, finRows] = await Promise.all([
+          const [premRows, qfRows, sfRows, finRows] = await Promise.all([
             fetchSheetCSV(t.tablasSid, 'sheet=PREMIOS').catch(() => []),
+            fetchSheetCSV(t.tablasSid, 'sheet=4TOO').catch(() => []),
+            fetchSheetCSV(t.tablasSid, 'sheet=SEMI ORO').catch(() => []),
             fetchSheetCSV(t.tablasSid, 'sheet=FINAL').catch(() => [])
           ]);
           DATA.infantil.copas[t.nombre] = {
             premios: parseCopaPremios(premRows),
-            finales: parseCopaFinales(finRows)
+            cuartos: parseCopaMatches(qfRows),
+            semis: parseCopaMatches(sfRows),
+            finales: parseCopaMatches(finRows)
           };
         }));
         const infLigas = infActive.filter(t => t.tipo !== 'COPA');
@@ -788,6 +796,7 @@
     function setResFechaIdx(idx) { state.resFechaIdx = Math.max(0, parseInt(idx, 10) || 0); state.expandedMatches = {}; render(); }
     function setDocsBranch(b) { state.docsBranch = b; render(); }
     function setInfTourney(name) { state.infTourney = name; render(); }
+    function setCopaStage(st) { state.copaStage = st; render(); }
     function toggleMatch(key) { state.expandedMatches[key] = !state.expandedMatches[key]; render(); }
 
     function updateSearch(val) {
@@ -939,18 +948,39 @@
                 </div>`).join('') : '<div class="p-5 text-center text-sm txt-muted">Sin premios cargados todavía.</div>'}
             </div>
           </div>
-          ${finales.length ? `
-            <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
-              <div class="px-4 py-2.5 text-sm font-extrabold" style="background-color:#1f497d;color:#ffffff;">Finales</div>
-              <div class="divide-y bdr-main">
-                ${finales.map(f => `
-                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 flex-1 min-w-0">${crestHtml(f.h, 24)}<span class="text-xs font-bold truncate">${escapeHtml(f.h)}</span></div>
-                    <span class="px-2 py-0.5 rounded-lg surf-inset border text-[11px] font-extrabold shrink-0">${escapeHtml(formatCatLabel(f.cat))}</span>
-                    <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0"><span class="text-xs font-bold truncate text-right">${escapeHtml(f.a)}</span>${crestHtml(f.a, 24)}</div>
-                  </div>`).join('')}
-              </div>
-            </div>` : ''}
+          ${(() => {
+            const stages = [
+              { id: 'cuartos', label: 'Cuartos', list: copaData?.cuartos || [] },
+              { id: 'semis', label: 'Semis', list: copaData?.semis || [] },
+              { id: 'finales', label: 'Finales', list: finales }
+            ].filter(s => s.list.length > 0);
+            if (!stages.length) return '';
+            if (!stages.some(s => s.id === state.copaStage)) state.copaStage = stages[stages.length - 1].id;
+            const activeStage = stages.find(s => s.id === state.copaStage) || stages[0];
+            return `
+              <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+                <div class="px-4 py-2.5 flex items-center justify-between gap-2" style="background-color:#1f497d;color:#ffffff;">
+                  <span class="text-sm font-extrabold">Llaves · ${activeStage.label}</span>
+                  <div class="flex gap-1">
+                    ${stages.map(s => `<button onclick="setCopaStage('${s.id}')" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold transition ${s.id === activeStage.id ? 'bg-white text-[#1f497d]' : 'bg-white/15 text-white'}">${s.label}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="divide-y bdr-main">
+                  ${activeStage.list.map(f => {
+                    const hasScore = f.sh !== '' || f.sa !== '';
+                    return `
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-1 min-w-0">${crestHtml(f.h, 24)}<span class="text-xs font-bold truncate">${escapeHtml(f.h)}</span></div>
+                      <div class="flex flex-col items-center shrink-0">
+                        <span class="px-2 py-0.5 rounded-lg surf-inset border text-[11px] font-extrabold">${escapeHtml(formatCatLabel(f.cat))}</span>
+                        ${hasScore ? `<span class="text-xs font-extrabold adij-accent-text tabular-nums mt-0.5">${escapeHtml(f.sh)} - ${escapeHtml(f.sa)}</span>` : ''}
+                      </div>
+                      <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0"><span class="text-xs font-bold truncate text-right">${escapeHtml(f.a)}</span>${crestHtml(f.a, 24)}</div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              </div>`;
+          })()}
         </div>`;
     }
 
@@ -966,7 +996,7 @@
           }).join('')}
         </div>` : '';
       if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
-        return `<h2 class="text-lg font-extrabold px-0.5">Torneos</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}`;
+        return `<div class="space-y-3"><h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Torneos</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}</div>`;
       }
       const zones = isInf ? ['A','B','C','D'] : Object.keys(DATA.futsal.grupos);
       let cats = [], rows = [];
@@ -986,7 +1016,7 @@
       const activeDc = divColor(state.zone);
 
       return `
-        <h2 class="text-lg font-extrabold px-0.5">Torneos</h2>
+        <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Torneos</h2>
         ${renderLeagueSwitch()}
         ${tourneyBar}
         <div class="grid ${isInf ? 'grid-cols-4' : (zones.length === 4 ? 'grid-cols-4' : 'grid-cols-2')} gap-2">
@@ -1140,7 +1170,7 @@
       const hasNext = state.resFechaIdx > 0;
 
       return `
-        <h2 class="text-lg font-extrabold px-0.5">Resultados</h2>
+        <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Resultados</h2>
         ${renderLeagueSwitch()}
         <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
           ${groups.map(g => {
@@ -1180,7 +1210,7 @@
       const hasNext = state.resFechaIdx < blocks.length - 1;
 
       return `
-        <h2 class="text-lg font-extrabold px-0.5">Fixture</h2>
+        <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Fixture</h2>
         ${renderLeagueSwitch()}
         <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
           ${groups.map(g => {
@@ -1247,9 +1277,9 @@
       const folderUrl = state.docsBranch === 'infantil' ? CONFIG.BOLETINES_INFANTIL_CARPETA : CONFIG.BOLETINES_FUTSAL_CARPETA;
       return `
         <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2 px-0.5">
-            <h2 class="text-lg font-extrabold">Boletines Oficiales</h2>
-            <a href="${escapeHtml(folderUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold adij-accent-text shrink-0">Carpeta Drive ↗</a>
+          <div class="relative flex items-center justify-center">
+            <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Boletines</h2>
+            <a href="${escapeHtml(folderUrl)}" target="_blank" rel="noopener noreferrer" class="absolute right-0 text-xs font-extrabold adij-accent-text">Drive ↗</a>
           </div>
           ${renderDocsBranchSwitch()}
           <div class="flex items-center gap-2 surf-card border rounded-2xl px-3.5 py-2.5 shadow-sm">
@@ -1265,9 +1295,9 @@
       const previewUrl = pdfUrl.replace(/\/view(\?.*)?$/, '/preview');
       return `
         <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2 px-0.5">
-            <h2 class="text-lg font-extrabold">Reglamento Oficial</h2>
-            <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold adij-accent-text shrink-0">Pantalla completa ↗</a>
+          <div class="relative flex items-center justify-center">
+            <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Reglamento</h2>
+            <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="absolute right-0 text-xs font-extrabold adij-accent-text">Abrir ↗</a>
           </div>
           ${renderDocsBranchSwitch()}
           <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
