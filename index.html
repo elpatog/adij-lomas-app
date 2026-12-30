@@ -938,11 +938,15 @@
                 <div class="p-3.5 space-y-2">
                   <div class="text-xs font-extrabold uppercase tracking-wider adij-accent-text">Categoría ${escapeHtml(formatCatLabel(p.cat))}</div>
                   <div class="grid grid-cols-3 gap-1.5">
-                    ${[['Oro', p.oro, 'medal-1'], ['Plata', p.plata, 'medal-2'], ['Bronce', p.bronce, 'medal-3']].map(([lbl, club, cls]) => `
-                      <div class="rounded-xl surf-inset border p-2 text-center space-y-1">
-                        <span class="${cls} inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold">${lbl}</span>
-                        <div class="flex justify-center">${club ? crestHtml(club, 26) : ''}</div>
-                        <div class="text-[11px] font-bold txt-main leading-tight line-clamp-2">${escapeHtml(club || '-')}</div>
+                    ${[
+                      ['Oro', p.oro, 'medal-1', 'background:rgba(242,208,78,0.14);border-color:rgba(201,154,18,0.45);'],
+                      ['Plata', p.plata, 'medal-2', 'background:rgba(148,163,184,0.14);border-color:rgba(148,163,184,0.45);'],
+                      ['Bronce', p.bronce, 'medal-3', 'background:rgba(226,155,100,0.15);border-color:rgba(168,90,39,0.45);']
+                    ].map(([lbl, club, cls, st]) => `
+                      <div class="rounded-xl border p-2.5 text-center space-y-1.5" style="${st}">
+                        <span class="${cls} inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm">${lbl}</span>
+                        <div class="flex justify-center py-0.5">${club ? crestHtml(club, 40) : ''}</div>
+                        <div class="text-[11.5px] font-extrabold txt-main leading-tight line-clamp-2">${escapeHtml(club || '-')}</div>
                       </div>`).join('')}
                   </div>
                 </div>`).join('') : '<div class="p-5 text-center text-sm txt-muted">Sin premios cargados todavía.</div>'}
@@ -1170,6 +1174,7 @@
       const hasNext = state.resFechaIdx > 0;
 
       return `
+        <div class="space-y-3">
         <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Resultados</h2>
         ${renderLeagueSwitch()}
         <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
@@ -1194,7 +1199,7 @@
             <input type="text" value="${escapeHtml(state.resSearch)}" oninput="updateResSearch(this.value)" placeholder="Buscar club en las ${blocks.length} fechas..." class="w-full bg-transparent text-sm font-medium outline-none txt-main placeholder:opacity-60" />
           </div>
         ` : ''}
-        <div id="res-results-list" class="space-y-3">${renderResultsListInner()}</div>`;
+        <div id="res-results-list" class="space-y-3">${renderResultsListInner()}</div></div>`;
     }
 
     function renderFixture() {
@@ -1210,6 +1215,7 @@
       const hasNext = state.resFechaIdx < blocks.length - 1;
 
       return `
+        <div class="space-y-3">
         <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Fixture</h2>
         ${renderLeagueSwitch()}
         <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
@@ -1234,7 +1240,7 @@
           const hBye = !m.h || m.h==='LIBRE' || m.h==='-', aBye = !m.a || m.a==='LIBRE' || m.a==='-';
           if (hBye || aBye) { const c = hBye ? m.a : m.h; return `<div class="px-3.5 py-3 flex items-center justify-between"><div class="flex items-center gap-2">${crestHtml(c,24)}<span class="text-sm font-bold">${escapeHtml(c)}</span></div><span class="text-xs font-bold px-2.5 py-0.5 rounded-full surf-inset border txt-muted">LIBRE</span></div>`; }
           return `<div class="px-3.5 py-3 flex items-center justify-between gap-2"><div class="flex items-center gap-2 flex-1 min-w-0">${crestHtml(m.h,28)}<span class="text-sm font-bold truncate">${escapeHtml(m.h)}</span></div><span class="text-xs font-extrabold txt-muted px-1.5 shrink-0">vs</span><div class="flex items-center justify-end gap-2 flex-1 min-w-0"><span class="text-sm font-bold truncate text-right">${escapeHtml(m.a)}</span>${crestHtml(m.a,28)}</div></div>`;
-        }).join('')}</div></div>` : `<div class="surf-card border rounded-2xl p-5 text-center text-sm txt-muted">Sin fixture cargado todavía para esta selección.</div>`}`;
+        }).join('')}</div></div>` : `<div class="surf-card border rounded-2xl p-5 text-center text-sm txt-muted">Sin fixture cargado todavía para esta selección.</div>`}</div>`;
     }
 
     function renderDocsBranchSwitch() {
