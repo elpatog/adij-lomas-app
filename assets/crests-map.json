@@ -84,8 +84,14 @@
   "AMERICA 2": "assets/crests/america-2.webp",
   "NUEVA ERA": "assets/crests/nueva-era.webp",
   "LEONES": "assets/crests/leones.webp",
-  "INTER FC": "assets/crests/inter-fc.webp",
+  "INTER FC": "assets/crests/inter.webp",
   "EL NUEVO PROGRESO": "assets/crests/el-nuevo-progreso.webp",
   "EDEN ARGENTINO": "assets/crests/eden-argentino.webp",
-  "LA SOCIE": "assets/crests/soc-las-heras.webp"
+  "LA SOCIE": "assets/crests/la-socie.webp",
+  "LOS PIBES DEL VERDE": "assets/crests/pibes-del-verde.webp",
+  "SF VILLA INDEPENDENCIA": "assets/crests/la-socie.webp",
+  "M MORENO": "assets/crests/mariano-moreno.webp",
+  "INTER": "assets/crests/inter.webp",
+  "SOC SAN MARTIN": "assets/crests/soc-san-martin.webp",
+  "SOCIAL SAN MARTIN": "assets/crests/soc-san-martin.webp"
 }
