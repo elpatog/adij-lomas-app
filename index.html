@@ -157,27 +157,27 @@
 
       <nav class="adij-bottom-nav px-1 pt-1.5">
         <div class="grid grid-cols-6 gap-0.5">
-          <button id="nav-home" onclick="go('home')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+          <button id="nav-home" onclick="go('home')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
             <span class="truncate max-w-full">Inicio</span>
           </button>
-          <button id="nav-standings" onclick="go('standings')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+          <button id="nav-standings" onclick="go('standings')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             <span class="truncate max-w-full">Tablas</span>
           </button>
-          <button id="nav-results" onclick="go('results')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+          <button id="nav-results" onclick="go('results')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M7 10h2M7 14h2M15 10h2M15 14h2"/></svg>
             <span class="truncate max-w-full">Resultados</span>
           </button>
-          <button id="nav-fixture" onclick="go('fixture')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+          <button id="nav-fixture" onclick="go('fixture')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span class="truncate max-w-full">Fixture</span>
           </button>
-          <button id="nav-boletines" onclick="go('boletines')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+          <button id="nav-boletines" onclick="go('boletines')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
             <span class="truncate max-w-full">Boletín</span>
           </button>
-          <button id="nav-reglamento" onclick="go('reglamento')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+          <button id="nav-reglamento" onclick="go('reglamento')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
             <span class="truncate max-w-full">Reglamento</span>
           </button>
@@ -377,13 +377,13 @@
     }
 
     function parseVeranoCopaTable(rows) {
-      // Torneo de Verano Futsal: simple tabla general rows [CLUB, J, G, E, P, GF, GC, DG, PTS]
+      // Reads N4:V10 range directly: [CLUB, J, G, E, P, GF, GC, DG, PTS]
       const out = [];
       for (const r of rows) {
+        const club = (r[0] || '').trim();
+        if (!club || ['GENERAL', 'RESERVA', 'PRIMERA', 'MASTER', 'CLUB'].includes(club.toUpperCase())) continue;
         const nums = r.slice(1).filter(x => /^-?\d+$/.test(x)).map(Number);
-        if (r[0] && nums.length >= 8 && !['PARTIDO', 'PRIMERA', 'MASTER'].includes(r[0].toUpperCase())) {
-          out.push([r[0], ...nums.slice(0, 8)]);
-        }
+        if (nums.length >= 8) out.push([club, ...nums.slice(0, 8)]);
       }
       return out.sort((a, b) => b[8] - a[8] || b[7] - a[7]);
     }
@@ -535,10 +535,10 @@
         const futActive = TORNEOS.find(t => t.rama === 'FUTSAL' && t.activo && t.tablasSid);
         if (futActive && futActive.tipo === 'COPA') {
           const [t1, t2, t3, t4, r1, r2, r3, r4, fx1] = await Promise.all([
-            fetchSheetCSV(futActive.tablasSid, 'sheet=T1').catch(() => []),
-            fetchSheetCSV(futActive.tablasSid, 'sheet=T2').catch(() => []),
-            fetchSheetCSV(futActive.tablasSid, 'sheet=T3').catch(() => []),
-            fetchSheetCSV(futActive.tablasSid, 'sheet=T4').catch(() => []),
+            fetchSheetCSV(futActive.tablasSid, 'sheet=T1&range=N4:V10').catch(() => []),
+            fetchSheetCSV(futActive.tablasSid, 'sheet=T2&range=N4:V10').catch(() => []),
+            fetchSheetCSV(futActive.tablasSid, 'sheet=T3&range=N4:V10').catch(() => []),
+            fetchSheetCSV(futActive.tablasSid, 'sheet=T4&range=N4:V10').catch(() => []),
             fetchSheetCSV(futActive.tablasSid, 'sheet=R1').catch(() => []),
             fetchSheetCSV(futActive.tablasSid, 'sheet=R2').catch(() => []),
             fetchSheetCSV(futActive.tablasSid, 'sheet=R3').catch(() => []),
@@ -945,7 +945,7 @@
           </button>
           ${expanded ? `<div class="border-t bdr-main surf-inset px-3.5 py-3 space-y-2"><div class="text-[11px] font-bold uppercase tracking-wider txt-muted">Goles por categoría</div><div class="grid grid-cols-2 gap-2">${cats.map((c, ci) => {
             const pair = m.s[ci] || ['-','-'], isPromo = hasPromo && ci >= 6;
-            return `<div class="flex items-center justify-between rounded-xl surf-card border px-3 py-2 text-sm ${isPromo?'border-dashed':'club-ring'}" style="${!isPromo&&hasPromo?'border-left:3px solid #1f497d;':''}"><div class="min-w-0"><span class="font-bold text-sm txt-main">${escapeHtml(formatCatLabel(c))}</span>${isPromo?'<span class="block text-[10.5px] font-semibold txt-main opacity-80 leading-tight">Promocional</span>':''}</div><span class="tabular-nums font-extrabold">${escapeHtml(pair[0]||'-')} - ${escapeHtml(pair[1]||'-')}</span></div>`;
+            return `<div class="flex items-center justify-between rounded-xl surf-card border px-3 py-2 text-sm ${isPromo?'border-dashed':'club-ring'}" style="${!isPromo&&hasPromo?'border-left:3px solid #1f497d;':''}"><div class="min-w-0"><span class="font-bold text-sm txt-main">${escapeHtml(formatCatLabel(c))}</span>${isPromo?'<span class="block text-[9.5px] tracking-tighter font-semibold txt-main opacity-80 leading-tight">Promocional</span>':''}</div><span class="tabular-nums font-extrabold">${escapeHtml(pair[0]||'-')} - ${escapeHtml(pair[1]||'-')}</span></div>`;
           }).join('')}</div></div>` : ''}
         </div>`;
     }
@@ -1280,7 +1280,7 @@
       const activeTab = state.page === 'club' ? state.prevPage : state.page;
       for (const p of ['home', 'standings', 'results', 'fixture', 'boletines', 'reglamento']) {
         const btn = document.getElementById('nav-' + p);
-        if (btn) btn.className = `min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] transition ${p === activeTab ? 'nav-btn-active font-extrabold' : 'nav-btn font-semibold'}`;
+        if (btn) btn.className = `min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter transition ${p === activeTab ? 'nav-btn-active font-extrabold' : 'nav-btn font-semibold'}`;
       }
     }
 
