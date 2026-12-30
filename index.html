@@ -145,10 +145,10 @@
         <button onclick="go('home')" class="w-full flex items-center justify-between gap-2.5 text-left min-w-0 group">
           <div class="flex items-center gap-2.5 min-w-0">
             <img src="assets/adij-logo.webp" alt="Escudo ADIJ Lomas" class="adij-crest-wrap w-9 h-9 object-contain shrink-0 transition-transform group-active:scale-95" />
-            <div class="font-extrabold text-base leading-none tracking-tight text-white truncate">ADIJ LOMAS</div>
+            <div class="font-extrabold text-[19px] leading-none tracking-tight text-white truncate">ADIJ LOMAS</div>
           </div>
-          <div id="hdr-season" class="text-[11px] font-extrabold adij-gold-text leading-none tracking-wider uppercase shrink-0">
-            Temporada 2026
+          <div id="hdr-season" class="text-xs font-extrabold adij-gold-text leading-none tracking-wider uppercase shrink-0">
+            Temporada 20XX
           </div>
         </button>
       </header>
@@ -433,6 +433,11 @@
           const cell = (r[col] || '').trim();
           const fm = cell.match(/(\d+)\s*[º°]?\s*FECHA/i);
           if (fm) colFechas[col] = fm[1];
+          const dm = cell.match(/^(\d{1,2}\/\d{1,2}\/\d{2,4})$/);
+          if (dm && colFechas[col]) {
+            if (!buckets._dates) buckets._dates = {};
+            buckets._dates[`${curG}_${colFechas[col]}`] = dm[1];
+          }
           const vs = (r[col + 1] || '').trim().toUpperCase();
           const away = (r[col + 2] || '').trim();
           if (vs === 'VS' && cell && away && colFechas[col]) {
@@ -445,6 +450,7 @@
       for (const g of ['1', '2', '3', '4']) {
         out[g] = Object.keys(buckets[g]).sort((a, b) => Number(a) - Number(b)).map(f => ({
           title: `GRUPO ${g} - FECHA ${f}`,
+          date: (buckets._dates && buckets._dates[`${g}_${f}`]) || '',
           cats: [],
           matches: buckets[g][f]
         }));
@@ -839,9 +845,9 @@
 
     function renderLeagueSwitch() {
       return `
-        <div class="grid grid-cols-2 p-1 rounded-2xl surf-card border gap-1">
-          <button onclick="setLeague('infantil')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.league === 'infantil' ? 'adij-switch-active' : 'txt-muted'}">Fútbol Infantil</button>
-          <button onclick="setLeague('futsal')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.league === 'futsal' ? 'adij-switch-active' : 'txt-muted'}">Futsal</button>
+        <div class="grid grid-cols-2 p-1.5 rounded-2xl surf-card border gap-1.5 shadow-sm">
+          <button onclick="setLeague('infantil')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.league === 'infantil' ? 'adij-switch-active' : 'txt-muted'}">FÚTBOL INFANTIL</button>
+          <button onclick="setLeague('futsal')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.league === 'futsal' ? 'adij-switch-active' : 'txt-muted'}">FUTSAL</button>
         </div>`;
     }
 
@@ -865,12 +871,13 @@
       const activeDc = divColor(state.zone);
 
       return `
+        <h2 class="text-lg font-extrabold px-0.5">Tablas de Posiciones</h2>
         ${renderLeagueSwitch()}
         <div class="grid ${isInf ? 'grid-cols-4' : (zones.length === 4 ? 'grid-cols-4' : 'grid-cols-2')} gap-2">
           ${zones.map(z => {
             const dc = divColor(z), active = state.zone === z;
             const style = active ? `background-color:${dc.bg};color:${dc.fg};border:1.5px solid ${dc.border};` : `border-bottom:3px solid ${dc.bg};`;
-            return `<button onclick="setZone('${z}')" style="${style}" class="min-h-[48px] py-2 px-1 rounded-xl font-extrabold transition flex items-center justify-center gap-1.5 ${isInf ? 'text-lg' : 'text-sm'} ${active ? '' : 'surf-card border txt-main'}">${active ? '' : `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${dc.dot};"></span>`}<span>${isInf ? z : 'Grupo ' + z}</span></button>`;
+            return `<button onclick="setZone('${z}')" style="${style}" class="min-h-[48px] py-2 px-1 rounded-xl font-extrabold transition flex items-center justify-center gap-1.5 ${isInf ? 'text-lg' : 'text-xs whitespace-nowrap'} ${active ? '' : 'surf-card border txt-main'}">${active ? '' : `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${dc.dot};"></span>`}<span>${isInf ? z : 'Grupo ' + z}</span></button>`;
           }).join('')}
         </div>
 
@@ -1006,15 +1013,23 @@
       if (!groups.some(g => g.id === state.resGroup)) { state.resGroup = groups[0].id; state.resFechaIdx = 0; }
       const blocks = HIST_IDX[state.league][state.resGroup] || [];
       if (state.resFechaIdx >= blocks.length) state.resFechaIdx = 0;
+      if (state.resFechaIdx === 0 && blocks.length > 1) {
+        const hasScores = b => b.matches.some(m => (m.s && m.s.some(p => p[0] !== '' || p[1] !== '')));
+        if (!hasScores(blocks[0])) {
+          const firstLoaded = blocks.findIndex(hasScores);
+          if (firstLoaded >= 0) state.resFechaIdx = firstLoaded;
+        }
+      }
       const hasPrev = state.resFechaIdx < blocks.length - 1;
       const hasNext = state.resFechaIdx > 0;
 
       return `
+        <h2 class="text-lg font-extrabold px-0.5">Resultados</h2>
         ${renderLeagueSwitch()}
-        <div class="grid ${isInf ? 'grid-cols-4' : 'grid-cols-3'} gap-2">
+        <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
           ${groups.map(g => {
             const gdc = divColor(g.id), active = state.resGroup === g.id;
-            return `<button onclick="setResGroup('${g.id}')" style="${active?`background-color:${gdc.bg};color:${gdc.fg};border:1.5px solid ${gdc.border};`:`border-bottom:3px solid ${gdc.bg};`}" class="min-h-[48px] py-2 px-1 rounded-xl ${isInf?'text-lg':'text-sm'} font-extrabold transition flex items-center justify-center gap-1.5 ${active?'':'surf-card border txt-main'}">${active?'':`<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${gdc.dot};"></span>`}<span>${g.label}</span></button>`;
+            return `<button onclick="setResGroup('${g.id}')" style="${active?`background-color:${gdc.bg};color:${gdc.fg};border:1.5px solid ${gdc.border};`:`border-bottom:3px solid ${gdc.bg};`}" class="min-h-[48px] py-2 px-1 rounded-xl ${isInf?'text-lg':'text-xs whitespace-nowrap'} font-extrabold transition flex items-center justify-center gap-1 ${active?'':'surf-card border txt-main'}">${active?'':`<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${gdc.dot};"></span>`}<span>${g.label}</span></button>`;
           }).join('')}
         </div>
         ${blocks.length ? `
@@ -1022,7 +1037,7 @@
             <button onclick="setResFechaIdx(${state.resFechaIdx + 1})" ${hasPrev ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasPrev ? '' : 'opacity-40 cursor-not-allowed'}">←</button>
             <div class="relative flex-1 min-w-0">
               <select onchange="setResFechaIdx(this.value)" aria-label="Elegir fecha" class="fecha-select w-full appearance-none rounded-xl surf-card border pl-3.5 pr-9 py-2.5 text-sm font-extrabold txt-main outline-none">
-                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${i === 0 ? ' (Última)' : ''}</option>`).join('')}
+                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${b.date ? ` (${b.date})` : ''}</option>`).join('')}
               </select>
               <svg class="w-4 h-4 txt-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
             </div>
@@ -1049,11 +1064,12 @@
       const hasNext = state.resFechaIdx < blocks.length - 1;
 
       return `
+        <h2 class="text-lg font-extrabold px-0.5">Fixture</h2>
         ${renderLeagueSwitch()}
-        <div class="grid ${isInf ? 'grid-cols-4' : 'grid-cols-3'} gap-2">
+        <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
           ${groups.map(g => {
             const gdc = divColor(g.id), active = state.resGroup === g.id;
-            return `<button onclick="setResGroup('${g.id}')" style="${active?`background-color:${gdc.bg};color:${gdc.fg};border:1.5px solid ${gdc.border};`:`border-bottom:3px solid ${gdc.bg};`}" class="min-h-[48px] py-2 px-1 rounded-xl ${isInf?'text-lg':'text-sm'} font-extrabold transition flex items-center justify-center gap-1.5 ${active?'':'surf-card border txt-main'}">${active?'':`<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${gdc.dot};"></span>`}<span>${g.label}</span></button>`;
+            return `<button onclick="setResGroup('${g.id}')" style="${active?`background-color:${gdc.bg};color:${gdc.fg};border:1.5px solid ${gdc.border};`:`border-bottom:3px solid ${gdc.bg};`}" class="min-h-[48px] py-2 px-1 rounded-xl ${isInf?'text-lg':'text-xs whitespace-nowrap'} font-extrabold transition flex items-center justify-center gap-1 ${active?'':'surf-card border txt-main'}">${active?'':`<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${gdc.dot};"></span>`}<span>${g.label}</span></button>`;
           }).join('')}
         </div>
         ${blocks.length ? `
@@ -1061,7 +1077,7 @@
             <button onclick="setResFechaIdx(${state.resFechaIdx - 1})" ${hasPrev ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasPrev ? '' : 'opacity-40 cursor-not-allowed'}">←</button>
             <div class="relative flex-1 min-w-0">
               <select onchange="setResFechaIdx(this.value)" aria-label="Elegir fecha del fixture" class="fecha-select w-full appearance-none rounded-xl surf-card border pl-3.5 pr-9 py-2.5 text-sm font-extrabold txt-main outline-none">
-                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}</option>`).join('')}
+                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${b.date ? ` (${b.date})` : ''}</option>`).join('')}
               </select>
               <svg class="w-4 h-4 txt-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
             </div>
