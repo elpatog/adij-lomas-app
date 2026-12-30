@@ -424,23 +424,22 @@
     function parseVeranoFixture(rows) {
       const out = { '1': [], '2': [], '3': [], '4': [] };
       let curG = '1';
-      let leftF = '', rightF = '';
+      let colFechas = {};
       const buckets = { '1': {}, '2': {}, '3': {}, '4': {} };
       for (const r of rows) {
-        const c1 = (r[1] || '').trim(), c7 = (r[7] || '').trim();
-        const gm = (c1 + ' ' + (r[0] || '')).match(/GRUPO\s*([1-4])/i);
+        const gm = ((r[1] || '') + ' ' + (r[0] || '')).match(/GRUPO\s*([1-4])/i);
         if (gm) curG = gm[1];
-        const fm1 = c1.match(/(\d+)\s*[º°]?\s*FECHA/i);
-        if (fm1) leftF = fm1[1];
-        const fm2 = c7.match(/(\d+)\s*[º°]?\s*FECHA/i);
-        if (fm2) rightF = fm2[1];
-        if ((r[2] || '').trim().toUpperCase() === 'VS' && c1 && (r[3] || '').trim() && leftF) {
-          if (!buckets[curG][leftF]) buckets[curG][leftF] = [];
-          buckets[curG][leftF].push({ h: c1, a: r[3].trim(), s: [], ph: '', pa: '' });
-        }
-        if ((r[8] || '').trim().toUpperCase() === 'VS' && c7 && (r[9] || '').trim() && rightF) {
-          if (!buckets[curG][rightF]) buckets[curG][rightF] = [];
-          buckets[curG][rightF].push({ h: c7, a: r[9].trim(), s: [], ph: '', pa: '' });
+        for (let col = 1; col < r.length; col += 6) {
+          const cell = (r[col] || '').trim();
+          const fm = cell.match(/(\d+)\s*[º°]?\s*FECHA/i);
+          if (fm) colFechas[col] = fm[1];
+          const vs = (r[col + 1] || '').trim().toUpperCase();
+          const away = (r[col + 2] || '').trim();
+          if (vs === 'VS' && cell && away && colFechas[col]) {
+            const f = colFechas[col];
+            if (!buckets[curG][f]) buckets[curG][f] = [];
+            buckets[curG][f].push({ h: cell, a: away, s: [], ph: '', pa: '' });
+          }
         }
       }
       for (const g of ['1', '2', '3', '4']) {
@@ -689,8 +688,8 @@
       state.selectedClub = null;
       if (opts.league && opts.league !== state.league) {
         state.league = opts.league;
-        state.zone = opts.league === 'infantil' ? 'A' : 'A1';
-        state.resGroup = opts.league === 'infantil' ? 'A' : 'G1';
+        state.zone = opts.league === 'infantil' ? 'A' : (Object.keys(DATA.futsal.grupos)[0] || '1');
+        state.resGroup = opts.league === 'infantil' ? 'A' : (Object.keys(DATA.futsal.grupos)[0] || '1');
         state.cat = 'GENERAL';
         state.resFechaIdx = 0;
         state.resSearch = '';
@@ -714,7 +713,7 @@
       render();
       scrollTopNow();
     }
-    function setLeague(l) { state.league = l; state.zone = l === 'infantil' ? 'A' : 'A1'; state.resGroup = l === 'infantil' ? 'A' : 'G1'; state.cat = 'GENERAL'; state.resFechaIdx = 0; render(); }
+    function setLeague(l) { state.league = l; const fg = Object.keys(DATA.futsal.grupos)[0] || '1'; state.zone = l === 'infantil' ? 'A' : fg; state.resGroup = l === 'infantil' ? 'A' : fg; state.cat = 'GENERAL'; state.resFechaIdx = 0; render(); }
     function setZone(z) { state.zone = z; state.cat = 'GENERAL'; render(); }
     function setCat(c) { state.cat = c; render(); }
     function setResGroup(g) { state.resGroup = g; state.resFechaIdx = 0; state.expandedMatches = {}; render(); }
@@ -856,6 +855,7 @@
         if (!cats.includes(state.cat)) state.cat = 'GENERAL';
         rows = state.cat === 'GENERAL' ? zd.general : (zd.categorias[state.cat] || []);
       } else {
+        if (!isInf && !DATA.futsal.grupos[state.zone]) state.zone = zones[0] || '1';
         const gd = DATA.futsal.grupos[state.zone] || { GENERAL: [] };
         cats = Object.keys(gd);
         if (!cats.includes(state.cat)) state.cat = 'GENERAL';
