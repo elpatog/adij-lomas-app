@@ -163,7 +163,7 @@
           </button>
           <button id="nav-standings" onclick="go('standings')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <span class="truncate max-w-full">Tablas</span>
+            <span class="truncate max-w-full">Torneos</span>
           </button>
           <button id="nav-results" onclick="go('results')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[9.5px] tracking-tighter font-semibold transition">
             <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M7 10h2M7 14h2M15 10h2M15 14h2"/></svg>
@@ -489,6 +489,21 @@
       return m ? parseInt(m[1], 10) : 0;
     }
 
+    function formatFechaCal(dateStr) {
+      const m = String(dateStr || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+      if (!m) return dateStr || '';
+      let a = parseInt(m[1], 10), b = parseInt(m[2], 10), y = parseInt(m[3], 10);
+      if (y < 100) y += 2000;
+      // Google Sheets US export uses MM/DD/YYYY unless first > 12
+      const month = a > 12 ? b : a;
+      const day = a > 12 ? a : b;
+      const dt = new Date(y, month - 1, day);
+      if (isNaN(dt.getTime())) return dateStr;
+      const dias = ['Dom.', 'Lun.', 'Mar.', 'Mié.', 'Jue.', 'Vie.', 'Sáb.'];
+      const meses = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'];
+      return `${dias[dt.getDay()]} ${day} de ${meses[dt.getMonth()]}`;
+    }
+
     function formatCatLabel(c) {
       const s = String(c ?? '').trim();
       return /^\d{2}$/.test(s) ? `20${s}` : s;
@@ -601,6 +616,15 @@
             '4': parseVeranoResults(r4, '4')
           };
           HIST_IDX.futsalFixture = parseVeranoFixture(fx1);
+          for (const g of ['1', '2', '3', '4']) {
+            const dateByF = {};
+            for (const fb of (HIST_IDX.futsalFixture[g] || [])) {
+              if (fb.date) dateByF[fechaNum(fb.title)] = fb.date;
+            }
+            for (const rb of (HIST_IDX.futsal[g] || [])) {
+              if (!rb.date && dateByF[fechaNum(rb.title)]) rb.date = dateByF[fechaNum(rb.title)];
+            }
+          }
         }
 
         buildClubsIndex();
@@ -942,7 +966,7 @@
           }).join('')}
         </div>` : '';
       if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
-        return `<h2 class="text-lg font-extrabold px-0.5">Tablas de Posiciones</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}`;
+        return `<h2 class="text-lg font-extrabold px-0.5">Torneos</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}`;
       }
       const zones = isInf ? ['A','B','C','D'] : Object.keys(DATA.futsal.grupos);
       let cats = [], rows = [];
@@ -962,7 +986,7 @@
       const activeDc = divColor(state.zone);
 
       return `
-        <h2 class="text-lg font-extrabold px-0.5">Tablas de Posiciones</h2>
+        <h2 class="text-lg font-extrabold px-0.5">Torneos</h2>
         ${renderLeagueSwitch()}
         ${tourneyBar}
         <div class="grid ${isInf ? 'grid-cols-4' : (zones.length === 4 ? 'grid-cols-4' : 'grid-cols-2')} gap-2">
@@ -1129,7 +1153,7 @@
             <button onclick="setResFechaIdx(${state.resFechaIdx + 1})" ${hasPrev ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasPrev ? '' : 'opacity-40 cursor-not-allowed'}">←</button>
             <div class="relative flex-1 min-w-0">
               <select onchange="setResFechaIdx(this.value)" aria-label="Elegir fecha" class="fecha-select w-full appearance-none rounded-xl surf-card border pl-3.5 pr-9 py-2.5 text-sm font-extrabold txt-main outline-none">
-                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${b.date ? ` (${b.date})` : ''}</option>`).join('')}
+                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${b.date ? ` · ${formatFechaCal(b.date)}` : ''}</option>`).join('')}
               </select>
               <svg class="w-4 h-4 txt-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
             </div>
@@ -1169,7 +1193,7 @@
             <button onclick="setResFechaIdx(${state.resFechaIdx - 1})" ${hasPrev ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasPrev ? '' : 'opacity-40 cursor-not-allowed'}">←</button>
             <div class="relative flex-1 min-w-0">
               <select onchange="setResFechaIdx(this.value)" aria-label="Elegir fecha del fixture" class="fecha-select w-full appearance-none rounded-xl surf-card border pl-3.5 pr-9 py-2.5 text-sm font-extrabold txt-main outline-none">
-                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${b.date ? ` (${b.date})` : ''}</option>`).join('')}
+                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${b.date ? ` · ${formatFechaCal(b.date)}` : ''}</option>`).join('')}
               </select>
               <svg class="w-4 h-4 txt-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
             </div>
@@ -1185,9 +1209,9 @@
 
     function renderDocsBranchSwitch() {
       return `
-        <div class="grid grid-cols-2 p-1 rounded-2xl surf-card border gap-1">
-          <button onclick="setDocsBranch('infantil')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.docsBranch==='infantil'?'adij-switch-active':'txt-muted'}">Fútbol Infantil</button>
-          <button onclick="setDocsBranch('futsal')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.docsBranch==='futsal'?'adij-switch-active':'txt-muted'}">Futsal</button>
+        <div class="grid grid-cols-2 p-1.5 rounded-2xl surf-card border gap-1.5 shadow-sm">
+          <button onclick="setDocsBranch('infantil')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.docsBranch==='infantil'?'adij-switch-active':'txt-muted'}">FÚTBOL INFANTIL</button>
+          <button onclick="setDocsBranch('futsal')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.docsBranch==='futsal'?'adij-switch-active':'txt-muted'}">FUTSAL</button>
         </div>`;
     }
 
