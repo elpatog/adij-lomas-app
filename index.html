@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#001b49" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ADIJ Lomas" />
+  <title>ADIJ Lomas — Sitio Oficial</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1220;
+        --card: #111a2e;
+        --border: #24324d;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+      }
+    }
+    html, body, button, input, select, textarea, table {
+      font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .adij-btn-primary { background-color: #024182; color: #ffffff; border: 1px solid #024182; }
+    .adij-btn-primary:hover { background-color: #013366; }
+    .adij-chip-active { background-color: #024182; color: #ffffff; border: 1px solid #024182; box-shadow: 0 2px 6px rgba(2,65,130,0.28); }
+    .adij-switch-active { background-color: #024182; color: #ffffff; box-shadow: 0 2px 8px rgba(2,65,130,0.28); }
+    .adij-accent-text { color: #024182; }
+    @media (prefers-color-scheme: dark) { .adij-accent-text { color: #7bb4f5; } }
+
+    .surf-page { background-color: var(--background); color: var(--foreground); }
+    .surf-card { background-color: var(--card); border-color: var(--border); color: var(--foreground); }
+    .surf-inset { background-color: var(--background); border-color: var(--border); color: var(--foreground); }
+    .txt-main { color: var(--foreground); }
+    .txt-muted { color: var(--muted-foreground); }
+    .bdr-main { border-color: var(--border); }
+
+    .app-shell {
+      max-width: 472px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .app-main { flex: 1 1 auto; padding-bottom: 96px; }
+    @media (min-width: 520px) {
+      .outer-wrap { padding: 16px 12px; }
+      .app-shell {
+        height: calc(100vh - 32px);
+        height: calc(100dvh - 32px);
+        min-height: 0;
+        border-radius: 28px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        box-shadow: 0 22px 55px -22px rgba(0, 27, 73, 0.42);
+      }
+      .app-main { flex: 1 1 0%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 24px; }
+    }
+
+    .adij-header {
+      background-color: #001b49;
+      background-image:
+        repeating-linear-gradient(-55deg, rgba(255,255,255,0.038) 0px, rgba(255,255,255,0.038) 14px, transparent 14px, transparent 28px),
+        radial-gradient(ellipse at 18% 0%, rgba(2,65,130,0.92) 0%, rgba(0,27,73,0) 65%),
+        linear-gradient(135deg, #001538 0%, #002c4a 60%, #023b75 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #ccb51b;
+      flex-shrink: 0;
+    }
+    .adij-crest-wrap { filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45)); }
+    .adij-gold-text { color: #ebd344; }
+
+    .adij-bottom-nav {
+      background-color: #001b49;
+      background-image: linear-gradient(180deg, #002657 0%, #00173e 100%);
+      border-top: 2.5px solid #ccb51b;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      max-width: 472px;
+      margin: 0 auto;
+      z-index: 40;
+      flex-shrink: 0;
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(0, 21, 56, 0.28);
+    }
+    @media (min-width: 520px) {
+      .adij-bottom-nav { position: relative; left: auto; right: auto; max-width: none; margin: 0; }
+    }
+    .nav-btn { color: rgba(255,255,255,0.72); background: transparent; border: 1px solid transparent; }
+    .nav-btn:hover { color: #ffffff; }
+    .nav-btn-active { color: #ffffff; background-color: #024f9e; border: 1px solid rgba(235,211,68,0.55); box-shadow: 0 2px 8px rgba(0,0,0,0.28); }
+    .nav-btn-active svg { color: #ebd344; }
+
+    .medal-1 { background: linear-gradient(135deg, #f2d04e, #c99a12); color: #2b1d00; }
+    .medal-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+    .medal-3 { background: linear-gradient(135deg, #e29b64, #a85a27); color: #ffffff; }
+
+    .crest-img { object-fit: contain; display: block; flex-shrink: 0; }
+    .crest-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 9999px; font-weight: 800; color: #ffffff; flex-shrink: 0;
+      letter-spacing: -0.03em; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22);
+    }
+    select.fecha-select { background-image: none; }
+
+    .club-hero {
+      background-color: var(--club-dark, #002c4a);
+      background-image:
+        repeating-linear-gradient(-55deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 12px, transparent 12px, transparent 24px),
+        linear-gradient(135deg, var(--club-dark, #001b49) 0%, var(--club-main, #024182) 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--club-strip, rgba(255,255,255,0.45));
+    }
+    .club-badge-primary { background-color: var(--club-btn, #024182); color: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
+    .club-themed .adij-accent-text { color: var(--club-text-light, #024182); }
+    @media (prefers-color-scheme: dark) { .club-themed .adij-accent-text { color: var(--club-text-dark, #7bb4f5); } }
+    .club-themed .club-ring { border-color: var(--club-soft-border, rgba(2,65,130,0.25)); }
+    .club-back-btn { border-color: var(--club-soft-border, var(--border)); }
+  </style>
+</head>
+<body class="surf-page antialiased m-0 p-0 text-sm">
+  <div class="outer-wrap">
+    <div id="app" class="app-shell surf-page">
+
+      <header class="adij-header px-3.5 py-2 sticky top-0 z-30 shadow-md">
+        <button onclick="go('home')" class="w-full flex items-center justify-between gap-2.5 text-left min-w-0 group">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="assets/adij-logo.webp" alt="Escudo ADIJ Lomas" class="adij-crest-wrap w-9 h-9 object-contain shrink-0 transition-transform group-active:scale-95" />
+            <div class="font-extrabold text-base leading-none tracking-tight text-white truncate">ADIJ LOMAS</div>
+          </div>
+          <div id="hdr-season" class="text-[11px] font-extrabold adij-gold-text leading-none tracking-wider uppercase shrink-0">
+            Temporada 2026
+          </div>
+        </button>
+      </header>
+
+      <main id="main-content" class="app-main px-3.5 py-4 space-y-4 overflow-x-hidden relative z-10"></main>
+
+      <nav class="adij-bottom-nav px-1 pt-1.5">
+        <div class="grid grid-cols-6 gap-0.5">
+          <button id="nav-home" onclick="go('home')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+            <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+            <span class="truncate max-w-full">Inicio</span>
+          </button>
+          <button id="nav-standings" onclick="go('standings')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+            <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span class="truncate max-w-full">Tablas</span>
+          </button>
+          <button id="nav-results" onclick="go('results')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+            <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M7 10h2M7 14h2M15 10h2M15 14h2"/></svg>
+            <span class="truncate max-w-full">Resultados</span>
+          </button>
+          <button id="nav-fixture" onclick="go('fixture')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+            <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span class="truncate max-w-full">Fixture</span>
+          </button>
+          <button id="nav-boletines" onclick="go('boletines')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+            <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+            <span class="truncate max-w-full">Boletín</span>
+          </button>
+          <button id="nav-reglamento" onclick="go('reglamento')" class="min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] font-semibold transition">
+            <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            <span class="truncate max-w-full">Reglamento</span>
+          </button>
+        </div>
+      </nav>
+
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Master ADIJ_ADMIN Google Sheet ID
+    const ADMIN_SID = '10hFJhjPvxEdrIRK6VE3SUXjNPAdlwEEEHXzaJ7U9IcQ';
+    const CACHE_KEY = 'adij_lomas_live_v1';
+
+    const DIV_COLORS = {
+      A:   { bg: '#1f497d', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#1f497d', dot: '#1f497d' },
+      B:   { bg: '#9a0000', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#9a0000', dot: '#9a0000' },
+      C:   { bg: '#00682f', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#00682f', dot: '#00682f' },
+      D:   { bg: '#c09b00', fg: '#ffffff', sub: 'rgba(255,255,255,0.88)', border: '#c09b00', dot: '#c09b00' },
+      A1:  { bg: '#002657', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#002657', dot: '#002657' },
+      G1:  { bg: '#002657', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#002657', dot: '#002657' },
+      A2:  { bg: '#0284c7', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#0284c7', dot: '#0284c7' },
+      G2:  { bg: '#0284c7', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#0284c7', dot: '#0284c7' },
+      INT: { bg: '#1e4e8c', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)', border: '#1e4e8c', dot: '#1e4e8c' }
+    };
+    const divColor = (k) => DIV_COLORS[k] || DIV_COLORS.A;
+
+    const FUTSAL_DIV_LABELS = {
+      'GENERAL': 'General',
+      'PRIMERA MASCULINO': '1ra Masc',
+      'PRIMERA FEMENINO': '1ra Fem',
+      'RESERVA MASCULINO': 'Res Masc',
+      'RESERVA FEMENINO': 'Res Fem',
+      'SENIOR': 'Senior',
+      'SUPER SENIOR': 'S. Senior',
+      'TERCERA': '3ra',
+      'CUARTA': '4ta',
+      'QUINTA': '5ta',
+      'SEXTA': '6ta'
+    };
+    const FALLBACK_COLORS = ['#024182','#0b5d3b','#8a1c1c','#4c2a85','#0f5c6e','#9a5b00','#1e3a5f','#6b214f'];
+
+    let CREST_MAP = {};
+    let ESC_COLORS = {};
+    let CONFIG = {
+      TEMPORADA: '2026',
+      BOLETINES_INFANTIL_CARPETA: 'https://drive.google.com/drive/folders/1VP1pSwnYfvuOVqEacLS4q_ZFg-DD_zu5',
+      BOLETINES_FUTSAL_CARPETA: 'https://drive.google.com/drive/folders/15NAIfNWxjL4U5BnmCU3A4szAhOi3hL2O',
+      REGLAMENTO_INFANTIL_PDF: 'https://drive.google.com/file/d/1XylUvdt01-ru3uBLV6_j8C4eYZ1pO5J1/view',
+      REGLAMENTO_FUTSAL_PDF: 'https://drive.google.com/file/d/1s5FY-Q-DGcA72Qhwyy7EjG8E8p-rtZzH/view'
+    };
+    let TORNEOS = [];
+    let DATA = { infantil: { zonas: {} }, futsal: { grupos: {} } };
+    let HIST_IDX = { infantil: { A: [], B: [], C: [], D: [] }, futsal: { G1: [], G2: [], INT: [] } };
+    let ALL_CLUBS = [];
+
+    const state = {
+      loading: true,
+      error: '',
+      page: 'home',
+      prevPage: 'home',
+      league: 'infantil',
+      zone: 'A',
+      cat: 'GENERAL',
+      resGroup: 'A',
+      resFechaIdx: 0,
+      resSearch: '',
+      docsBranch: 'infantil',
+      expandedMatches: {},
+      search: '',
+      clubHistorySearch: '',
+      clubHistoryShowAll: false,
+      selectedClub: null
+    };
+
+    // --- CSV & Google Sheets Live Helpers ---
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], val = '', inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQ) {
+          if (ch === '"' && text[i+1] === '"') { val += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else val += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ',') { row.push(val.trim()); val = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && text[i+1] === '\n') i++;
+            row.push(val.trim());
+            rows.push(row);
+            row = []; val = '';
+          } else val += ch;
+        }
+      }
+      if (val.length || row.length) { row.push(val.trim()); rows.push(row); }
+      return rows;
+    }
+
+    function extractSheetId(url) {
+      const m = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : '';
+    }
+
+    async function fetchSheetCSV(sid, query) {
+      const url = `https://docs.google.com/spreadsheets/d/${sid}/gviz/tq?tqx=out:csv&${query}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return parseCSV(await res.text());
+    }
+
+    function parseGeneral(rows) {
+      const out = [];
+      let started = false;
+      for (const r of rows) {
+        if (r.length < 10) continue;
+        if ((r[1] || '').toUpperCase() === 'GENERAL' || (r[2] || '').toUpperCase() === 'GENERAL') {
+          started = true; continue;
+        }
+        if (started) {
+          const name = (r[1] && !/^\d+$/.test(r[1])) ? r[1] : (r[2] || '');
+          if (!name || ['-', 'EQUIPO', 'CLUB'].includes(name.toUpperCase())) continue;
+          const nums = r.slice(2).filter(x => /^-?\d+$/.test(x)).map(Number);
+          if (nums.length >= 8) out.push([name, ...nums.slice(0, 8)]);
+        }
+      }
+      return out;
+    }
+
+    function parseCatTables(rows) {
+      const cats = {};
+      let cur = null;
+      for (const r of rows) {
+        const joined = r.slice(0, 4).join(' ').toUpperCase();
+        const m = joined.match(/CATEGORIA\s+(20\d{2})/);
+        if (m) { cur = m[1]; cats[cur] = []; continue; }
+        if (cur) {
+          let team = '', rest = [];
+          if (r.length > 2 && /^\d+$/.test(r[0]) && r[2] && !/^\d+$/.test(r[2])) {
+            team = r[2]; rest = r.slice(3);
+          } else if (r.length > 2 && !r[0] && r[1] && !/^\d+$/.test(r[1])) {
+            team = r[1]; rest = r.slice(2);
+          } else continue;
+          const nums = rest.filter(x => /^-?\d+$/.test(x)).map(Number);
+          if (nums.length >= 8) cats[cur].push([team, ...nums.slice(0, 8)]);
+        }
+      }
+      return cats;
+    }
+
+    function parseResultsBlocks(rows) {
+      const blocks = [];
+      let i = 0;
+      while (i < rows.length) {
+        const title = rows[i]?.[0] || '';
+        if (/(ZONA|GRUPO|INTERZONAL).*FECHA/i.test(title)) {
+          i++;
+          if (i >= rows.length) break;
+          const hdr = rows[i];
+          let ptsIdx = hdr.indexOf('PTS');
+          if (ptsIdx < 0) ptsIdx = hdr.length - 1;
+          const cats = hdr.slice(2, ptsIdx).filter(Boolean);
+          i++;
+          const matches = [];
+          while (i < rows.length) {
+            const r = rows[i];
+            if (!r.some(Boolean)) { i++; break; }
+            if (/(ZONA|GRUPO|INTERZONAL).*FECHA/i.test(r[0] || '')) break;
+            const home = r[1] || '';
+            if (!home) { i++; continue; }
+            const r2 = rows[i + 1] || [];
+            const away = r2[1] || '';
+            if (away === '-' || !away) {
+              matches.push({ h: home, a: away === '-' ? 'LIBRE' : '', s: [], ph: '', pa: '' });
+            } else {
+              const s = [];
+              for (let ci = 2; ci < 2 + cats.length; ci++) s.push([r[ci] || '', r2[ci] || '']);
+              matches.push({ h: home, a: away, s, ph: r[ptsIdx] || '', pa: r2[ptsIdx] || '' });
+            }
+            i += 2;
+          }
+          if (matches.length) blocks.push({ title, cats, matches });
+        } else i++;
+      }
+      return blocks;
+    }
+
+    function parseVeranoCopaTable(rows) {
+      // Torneo de Verano Futsal: simple tabla general rows [CLUB, J, G, E, P, GF, GC, DG, PTS]
+      const out = [];
+      for (const r of rows) {
+        const nums = r.slice(1).filter(x => /^-?\d+$/.test(x)).map(Number);
+        if (r[0] && nums.length >= 8 && !['PARTIDO', 'PRIMERA', 'MASTER'].includes(r[0].toUpperCase())) {
+          out.push([r[0], ...nums.slice(0, 8)]);
+        }
+      }
+      return out.sort((a, b) => b[8] - a[8] || b[7] - a[7]);
+    }
+
+    function fechaNum(title) {
+      const m = String(title || '').match(/FECHA\s+(\d+)/i);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function formatCatLabel(c) {
+      const s = String(c ?? '').trim();
+      return /^\d{2}$/.test(s) ? `20${s}` : s;
+    }
+
+    async function loadLiveData() {
+      try {
+        CREST_MAP = await fetch('assets/crests-map.json').then(r => r.json()).catch(() => ({}));
+        const [cfgRows, torRows, escRows] = await Promise.all([
+          fetchSheetCSV(ADMIN_SID, 'gid=0'),
+          fetchSheetCSV(ADMIN_SID, 'gid=674932639'),
+          fetchSheetCSV(ADMIN_SID, 'gid=1945990786')
+        ]);
+
+        for (const r of cfgRows) {
+          if (r[0] && r[1]) CONFIG[r[0].trim()] = r[1].trim();
+        }
+        document.getElementById('hdr-season').textContent = `Temporada ${CONFIG.TEMPORADA || '2026'}`;
+
+        TORNEOS = torRows.slice(1).filter(r => r[0] && r[1]).map(r => ({
+          rama: r[0].toUpperCase(),
+          nombre: r[1],
+          divisional: (r[2] || '').toUpperCase(),
+          tipo: (r[3] || 'LIGA').toUpperCase(),
+          activo: (r[4] || '').toUpperCase() === 'SI',
+          tablasSid: extractSheetId(r[5]),
+          resSid: extractSheetId(r[6])
+        }));
+
+        for (const r of escRows.slice(1)) {
+          if (r[0] && /^#[0-9a-fA-F]{6}$/.test(r[2] || '')) {
+            ESC_COLORS[r[0].trim()] = r[2].trim().toLowerCase();
+          }
+        }
+
+        // Load active Infantil tournaments
+        const infActive = TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid);
+        await Promise.all(infActive.map(async t => {
+          const z = t.divisional;
+          const [genRows, catRows] = await Promise.all([
+            fetchSheetCSV(t.tablasSid, `sheet=GENERAL ${z}`).catch(() => []),
+            fetchSheetCSV(t.tablasSid, `sheet=AP_CAT ${z}`).catch(() => [])
+          ]);
+          DATA.infantil.zonas[z] = {
+            general: parseGeneral(genRows),
+            categorias: parseCatTables(catRows)
+          };
+        }));
+
+        // Load Infantil results (CLAUSURA 26 + all historical tabs S1..S34)
+        const infResSid = infActive.find(t => t.resSid)?.resSid;
+        if (infResSid) {
+          const tabNames = ['CLAUSURA 26', ...Array.from({ length: 34 }, (_, i) => `S${34 - i}`)];
+          const allCsvs = await Promise.all(
+            tabNames.map(tn => fetchSheetCSV(infResSid, `sheet=${encodeURIComponent(tn)}`).catch(() => []))
+          );
+          const seenSig = new Set();
+          for (const rRows of allCsvs) {
+            if (!rRows.length) continue;
+            for (const b of parseResultsBlocks(rRows)) {
+              const sig = `${b.title}|${b.matches[0]?.h || ''}|${b.matches[0]?.ph || ''}`;
+              if (seenSig.has(sig)) continue;
+              seenSig.add(sig);
+              for (const z of ['A','B','C','D']) {
+                if (b.title.startsWith(`ZONA ${z} `)) HIST_IDX.infantil[z].push(b);
+              }
+            }
+          }
+          for (const z of ['A','B','C','D']) {
+            HIST_IDX.infantil[z].sort((a, b) => fechaNum(b.title) - fechaNum(a.title));
+          }
+        }
+
+        // Load active Futsal tournament
+        const futActive = TORNEOS.find(t => t.rama === 'FUTSAL' && t.activo && t.tablasSid);
+        if (futActive && futActive.tipo === 'COPA') {
+          const t1 = await fetchSheetCSV(futActive.tablasSid, 'sheet=T1').catch(() => []);
+          const t2 = await fetchSheetCSV(futActive.tablasSid, 'sheet=T2').catch(() => []);
+          DATA.futsal.grupos.A1 = { GENERAL: parseVeranoCopaTable(t1) };
+          DATA.futsal.grupos.A2 = { GENERAL: parseVeranoCopaTable(t2) };
+        }
+
+        buildClubsIndex();
+        state.loading = false;
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ CONFIG, TORNEOS, ESC_COLORS, DATA, HIST_IDX }));
+        render();
+      } catch (err) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const c = JSON.parse(cached);
+          CONFIG = c.CONFIG; TORNEOS = c.TORNEOS; ESC_COLORS = c.ESC_COLORS; DATA = c.DATA; HIST_IDX = c.HIST_IDX;
+          buildClubsIndex();
+        } else {
+          state.error = 'No se pudieron cargar los datos en vivo. Verificá tu conexión.';
+        }
+        state.loading = false;
+        render();
+      }
+    }
+
+    function buildClubsIndex() {
+      const items = [];
+      for (const z of ['A', 'B', 'C', 'D']) {
+        (DATA.infantil.zonas[z]?.general || []).forEach((row, idx) => {
+          items.push({ league: 'infantil', zone: z, name: row[0], pos: idx + 1, pts: row[8], pj: row[1] });
+        });
+      }
+      for (const g of ['A1', 'A2']) {
+        (DATA.futsal.grupos[g]?.GENERAL || []).forEach((row, idx) => {
+          if (row[0].toUpperCase() === 'INTERZONA') return;
+          items.push({ league: 'futsal', zone: g, name: row[0], pos: idx + 1, pts: row[8], pj: row[1] });
+        });
+      }
+      ALL_CLUBS = items;
+    }
+
+    // --- UI Helpers ---
+    const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const jsArg = s => JSON.stringify(String(s ?? '')).replace(/"/g, '&quot;');
+    function initials(name) {
+      const clean = String(name || '').replace(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ ]+/g, '').trim();
+      const parts = clean.split(/\s+/).filter(p => p && !['DE','DEL','LA','EL','LOS','LAS','FC','CC'].includes(p.toUpperCase()));
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase() || '?';
+    }
+    function hashColor(name) {
+      let h = 0; const s = String(name || '');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return FALLBACK_COLORS[h % FALLBACK_COLORS.length];
+    }
+    function crestHtml(name, sizePx = 28) {
+      const src = CREST_MAP[name];
+      if (src) return `<img src="${src}" alt="" class="crest-img" style="width:${sizePx}px;height:${sizePx}px;" loading="lazy" />`;
+      const fs = sizePx >= 48 ? 16 : (sizePx >= 32 ? 12 : 10.5);
+      return `<span class="crest-badge" style="width:${sizePx}px;height:${sizePx}px;background:${hashColor(name)};font-size:${fs}px;" aria-hidden="true">${escapeHtml(initials(name))}</span>`;
+    }
+
+    // Dynamic Club Theme from ESC_COLORS (Columna C) + Canvas fallback
+    const CLUB_THEME_CACHE = {};
+    function hexToRgb(hex) {
+      const m = String(hex || '').replace('#', '');
+      return m.length === 6 ? [parseInt(m.slice(0,2),16), parseInt(m.slice(2,4),16), parseInt(m.slice(4,6),16)] : [2,65,130];
+    }
+    function rgbToHex(r, g, b) {
+      const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+      return `#${c(r)}${c(g)}${c(b)}`;
+    }
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      let h = 0; const s = max === 0 ? 0 : d / max, v = max;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return [h, s, v];
+    }
+    function hsvToRgb(h, s, v) {
+      const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s);
+      let r = 0, g = 0, b = 0;
+      switch (i % 6) { case 0: r=v;g=t;b=p;break; case 1: r=q;g=v;b=p;break; case 2: r=p;g=v;b=t;break; case 3: r=p;g=q;b=v;break; case 4: r=t;g=p;b=v;break; case 5: r=v;g=p;b=q;break; }
+      return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+    function relLum(r, g, b) {
+      const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    }
+    function buildClubTheme(r, g, b) {
+      const [h, s, v] = rgbToHsv(r, g, b);
+      let mv = Math.min(v, 0.78), ms = Math.max(Math.min(s, 0.92), 0.38), mainRgb = hsvToRgb(h, ms, mv);
+      while (relLum(...mainRgb) > 0.26 && mv > 0.22) { mv -= 0.04; mainRgb = hsvToRgb(h, ms, mv); }
+      const darkRgb = hsvToRgb(h, Math.min(ms + 0.08, 0.95), Math.max(mv * 0.56, 0.16));
+      const stripRgb = hsvToRgb(h, Math.max(s, 0.60), Math.max(Math.min(v, 0.94), 0.72));
+      let btnV = mv, btnRgb = mainRgb;
+      while (relLum(...btnRgb) > 0.22 && btnV > 0.20) { btnV -= 0.04; btnRgb = hsvToRgb(h, ms, btnV); }
+      let tlV = Math.min(v, 0.68), tlRgb = hsvToRgb(h, Math.min(Math.max(s, 0.58), 0.95), tlV);
+      while (relLum(...tlRgb) > 0.20 && tlV > 0.24) { tlV -= 0.04; tlRgb = hsvToRgb(h, Math.min(Math.max(s, 0.58), 0.95), tlV); }
+      let tdS = Math.min(Math.max(s, 0.45), 0.76), tdRgb = hsvToRgb(h, tdS, Math.max(v, 0.88));
+      while (relLum(...tdRgb) < 0.38 && tdS > 0.22) { tdS -= 0.06; tdRgb = hsvToRgb(h, tdS, 0.94); }
+      return {
+        main: rgbToHex(...mainRgb), dark: rgbToHex(...darkRgb), strip: rgbToHex(...stripRgb),
+        btn: rgbToHex(...btnRgb), textLight: rgbToHex(...tlRgb), textDark: rgbToHex(...tdRgb),
+        softBorder: `rgba(${mainRgb[0]}, ${mainRgb[1]}, ${mainRgb[2]}, 0.42)`
+      };
+    }
+    function getClubTheme(name) {
+      if (CLUB_THEME_CACHE[name]) return CLUB_THEME_CACHE[name];
+      if (ESC_COLORS[name]) {
+        const t = buildClubTheme(...hexToRgb(ESC_COLORS[name]));
+        CLUB_THEME_CACHE[name] = t;
+        return t;
+      }
+      return buildClubTheme(...hexToRgb(hashColor(name)));
+    }
+    function clubThemeStyleAttr(theme) {
+      return `--club-main:${theme.main};--club-dark:${theme.dark};--club-strip:${theme.strip};--club-btn:${theme.btn};--club-text-light:${theme.textLight};--club-text-dark:${theme.textDark};--club-soft-border:${theme.softBorder};`;
+    }
+
+    // --- Navigation ---
+    function scrollTopNow() {
+      try { window.scrollTo(0, 0); } catch (_) {}
+      const el = document.getElementById('main-content');
+      if (el) el.scrollTop = 0;
+    }
+    function go(page, opts = {}) {
+      if (['home','standings','results','fixture','boletines','reglamento'].includes(page)) state.prevPage = page;
+      state.page = page;
+      state.selectedClub = null;
+      if (opts.league && opts.league !== state.league) {
+        state.league = opts.league;
+        state.zone = opts.league === 'infantil' ? 'A' : 'A1';
+        state.resGroup = opts.league === 'infantil' ? 'A' : 'G1';
+        state.cat = 'GENERAL';
+        state.resFechaIdx = 0;
+        state.resSearch = '';
+        state.expandedMatches = {};
+      }
+      if (opts.zone) {
+        state.zone = opts.zone;
+        state.resGroup = state.league === 'infantil' ? opts.zone : (opts.zone === 'A2' ? 'G2' : 'G1');
+        state.resFechaIdx = 0;
+      }
+      if (opts.cat) state.cat = opts.cat;
+      render();
+      scrollTopNow();
+    }
+    function goBack() { state.page = state.prevPage || 'home'; state.selectedClub = null; render(); scrollTopNow(); }
+    function openClubView(league, zone, clubName) {
+      if (['home','standings','results','fixture','boletines','reglamento'].includes(state.page)) state.prevPage = state.page;
+      state.selectedClub = { league, zone, name: clubName };
+      state.expandedMatches = {};
+      state.page = 'club';
+      render();
+      scrollTopNow();
+    }
+    function setLeague(l) { state.league = l; state.zone = l === 'infantil' ? 'A' : 'A1'; state.resGroup = l === 'infantil' ? 'A' : 'G1'; state.cat = 'GENERAL'; state.resFechaIdx = 0; render(); }
+    function setZone(z) { state.zone = z; state.cat = 'GENERAL'; render(); }
+    function setCat(c) { state.cat = c; render(); }
+    function setResGroup(g) { state.resGroup = g; state.resFechaIdx = 0; state.expandedMatches = {}; render(); }
+    function setResFechaIdx(idx) { state.resFechaIdx = Math.max(0, parseInt(idx, 10) || 0); state.expandedMatches = {}; render(); }
+    function setDocsBranch(b) { state.docsBranch = b; render(); }
+    function toggleMatch(key) { state.expandedMatches[key] = !state.expandedMatches[key]; render(); }
+
+    function updateSearch(val) {
+      state.search = val;
+      const box = document.getElementById('search-results');
+      if (!box) return;
+      const q = val.trim().toLowerCase();
+      if (!q) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+      const matches = ALL_CLUBS.filter(c => c.name.toLowerCase().includes(q)).slice(0, 8);
+      box.innerHTML = matches.length
+        ? matches.map(c => `
+          <button onclick="openClubView('${c.league}','${c.zone}',${jsArg(c.name)})"
+            class="w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left border-b bdr-main last:border-b-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${crestHtml(c.name, 30)}
+              <div class="min-w-0">
+                <div class="font-bold text-sm txt-main truncate">${escapeHtml(c.name)}</div>
+                <div class="text-xs font-medium txt-muted">${c.league === 'infantil' ? 'Infantil · Divisional ' + c.zone : 'Futsal · Grupo ' + c.zone}</div>
+              </div>
+            </div>
+            <span class="text-sm font-extrabold adij-accent-text shrink-0 tabular-nums">${c.pos}° · ${c.pts}</span>
+          </button>`).join('')
+        : '<div class="p-3.5 text-sm txt-muted">No se encontró ese club.</div>';
+      box.classList.remove('hidden');
+    }
+
+    // --- Screens ---
+    function renderHome() {
+      const infActiveNames = [...new Set(TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo).map(t => t.nombre))].join(' / ') || 'Torneo Apertura';
+      const futActiveNames = [...new Set(TORNEOS.filter(t => t.rama === 'FUTSAL' && t.activo).map(t => t.nombre))].join(' / ') || 'Torneo de Verano';
+
+      return `
+        <div class="relative">
+          <div class="flex items-center gap-2.5 surf-card border rounded-2xl px-3.5 py-3 shadow-sm">
+            <svg class="w-5 h-5 txt-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" value="${escapeHtml(state.search)}" oninput="updateSearch(this.value)"
+              placeholder="Buscar club (ej: La Loma, Banfield…)"
+              class="w-full bg-transparent text-sm font-medium outline-none txt-main placeholder:opacity-60" />
+          </div>
+          <div id="search-results" class="${state.search.trim() ? '' : 'hidden'} mt-2 surf-card border rounded-2xl overflow-hidden shadow-lg"></div>
+        </div>
+
+        <section class="adij-header rounded-3xl px-5 py-6 text-center shadow-md space-y-3 border border-[#ccb51b]/60">
+          <img src="assets/adij-logo.webp" alt="Escudo ADIJ Lomas" class="adij-crest-wrap w-36 h-36 mx-auto object-contain" />
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white leading-tight">ADIJ Lomas</h1>
+            <span class="inline-block mt-2 px-4 py-1 rounded-full text-sm font-extrabold tracking-wide uppercase bg-[#ccb51b] text-[#001b49] shadow-sm">
+              Temporada ${escapeHtml(CONFIG.TEMPORADA || '2026')}
+            </span>
+          </div>
+          <p class="text-sm font-medium text-white/95 leading-relaxed max-w-[350px] mx-auto">
+            Consultá tablas de posiciones, resultados fecha por fecha, fixture completo, boletines oficiales y reglamento de la liga.
+          </p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider txt-muted px-0.5">Elegí una rama</h2>
+
+          <div class="surf-card border rounded-2xl p-4 space-y-3 shadow-sm" style="border-left:4px solid #1f497d;">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-base font-extrabold txt-main leading-tight">Fútbol Infantil</div>
+                <div class="text-xs font-semibold adij-accent-text mt-0.5">${escapeHtml(infActiveNames)} · Div. A, B, C y D</div>
+              </div>
+              <button onclick="go('standings', {league:'infantil', zone:'A', cat:'GENERAL'})" class="px-3 py-1.5 rounded-xl adij-btn-primary text-xs font-bold shrink-0">Entrar →</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${['A','B','C','D'].map(z => {
+                const dc = divColor(z);
+                return `
+                  <button onclick="go('standings', {league:'infantil', zone:'${z}', cat:'GENERAL'})"
+                    class="py-3 px-3 rounded-xl shadow-sm transition hover:opacity-95 flex flex-col items-center justify-center gap-0.5"
+                    style="background-color:${dc.bg};color:${dc.fg};">
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-90">Divisional</span>
+                    <span class="text-2xl font-extrabold leading-none">${z}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="surf-card border rounded-2xl p-4 space-y-3 shadow-sm" style="border-left:4px solid #002657;">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-base font-extrabold txt-main leading-tight">Futsal</div>
+                <div class="text-xs font-semibold adij-accent-text mt-0.5">${escapeHtml(futActiveNames)} · Grupos A1 y A2</div>
+              </div>
+              <button onclick="go('standings', {league:'futsal', zone:'A1', cat:'GENERAL'})" class="px-3 py-1.5 rounded-xl adij-btn-primary text-xs font-bold shrink-0">Entrar →</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${['A1','A2'].map(g => {
+                const dc = divColor(g);
+                return `
+                  <button onclick="go('standings', {league:'futsal', zone:'${g}', cat:'GENERAL'})"
+                    class="py-3 px-3 rounded-xl shadow-sm transition hover:opacity-95 flex flex-col items-center justify-center gap-0.5"
+                    style="background-color:${dc.bg};color:${dc.fg};">
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-90">Grupo</span>
+                    <span class="text-2xl font-extrabold leading-none">${g}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-2 gap-2.5">
+          <button onclick="go('boletines')" class="surf-card border rounded-2xl p-3.5 text-left shadow-sm">
+            <div class="text-xs font-extrabold uppercase tracking-wide adij-accent-text">Boletines</div>
+            <div class="text-sm font-extrabold mt-0.5">Infantil y Futsal</div>
+            <div class="text-xs font-medium txt-muted mt-0.5">Abrir carpeta PDF ↗</div>
+          </button>
+          <button onclick="go('reglamento')" class="surf-card border rounded-2xl p-3.5 text-left shadow-sm">
+            <div class="text-xs font-extrabold uppercase tracking-wide adij-accent-text">Reglamento</div>
+            <div class="text-sm font-extrabold mt-0.5">Oficial ADIJ</div>
+            <div class="text-xs font-medium txt-muted mt-0.5">Consultar PDF ↗</div>
+          </button>
+        </section>
+      `;
+    }
+
+    function renderLeagueSwitch() {
+      return `
+        <div class="grid grid-cols-2 p-1 rounded-2xl surf-card border gap-1">
+          <button onclick="setLeague('infantil')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.league === 'infantil' ? 'adij-switch-active' : 'txt-muted'}">Fútbol Infantil</button>
+          <button onclick="setLeague('futsal')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.league === 'futsal' ? 'adij-switch-active' : 'txt-muted'}">Futsal</button>
+        </div>`;
+    }
+
+    function renderStandings() {
+      const isInf = state.league === 'infantil';
+      const zones = isInf ? ['A','B','C','D'] : ['A1','A2'];
+      let cats = [], rows = [];
+      if (isInf) {
+        const zd = DATA.infantil.zonas[state.zone] || { general: [], categorias: {} };
+        cats = ['GENERAL', ...Object.keys(zd.categorias)];
+        if (!cats.includes(state.cat)) state.cat = 'GENERAL';
+        rows = state.cat === 'GENERAL' ? zd.general : (zd.categorias[state.cat] || []);
+      } else {
+        const gd = DATA.futsal.grupos[state.zone] || { GENERAL: [] };
+        cats = Object.keys(gd);
+        if (!cats.includes(state.cat)) state.cat = 'GENERAL';
+        rows = gd[state.cat] || [];
+      }
+      const regularRows = rows.filter(r => r[0].toUpperCase() !== 'INTERZONA');
+      const activeDc = divColor(state.zone);
+
+      return `
+        ${renderLeagueSwitch()}
+        <div class="grid ${isInf ? 'grid-cols-4' : 'grid-cols-2'} gap-2">
+          ${zones.map(z => {
+            const dc = divColor(z), active = state.zone === z;
+            const style = active ? `background-color:${dc.bg};color:${dc.fg};border:1.5px solid ${dc.border};` : `border-bottom:3px solid ${dc.bg};`;
+            return `<button onclick="setZone('${z}')" style="${style}" class="min-h-[48px] py-2 px-1 rounded-xl font-extrabold transition flex items-center justify-center gap-1.5 ${isInf ? 'text-lg' : 'text-sm'} ${active ? '' : 'surf-card border txt-main'}">${active ? '' : `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${dc.dot};"></span>`}<span>${isInf ? z : 'Grupo ' + z}</span></button>`;
+          }).join('')}
+        </div>
+
+        <div class="space-y-2">
+          ${cats.includes('GENERAL') ? `<button onclick="setCat('GENERAL')" style="${state.cat==='GENERAL'?`background-color:${activeDc.bg};color:${activeDc.fg};border:1.5px solid ${activeDc.border};`:''}" class="w-full py-3 rounded-xl text-sm font-extrabold transition ${state.cat==='GENERAL'?'':'surf-card border txt-main'}">Tabla General</button>` : ''}
+          ${cats.length > 1 ? `<div class="grid ${isInf ? 'grid-cols-4' : 'grid-cols-5'} gap-1.5">
+            ${cats.filter(c => c !== 'GENERAL').map(c => {
+              const active = state.cat === c;
+              return `<button onclick="setCat('${c}')" style="${active?`background-color:${activeDc.bg};color:${activeDc.fg};border:1.5px solid ${activeDc.border};`:''}" class="py-2.5 px-1 rounded-xl ${isInf ? 'text-sm' : 'text-xs'} font-bold transition truncate ${active ? '' : 'surf-card border txt-main'}">${isInf ? c : (FUTSAL_DIV_LABELS[c] || c)}</button>`;
+            }).join('')}
+          </div>` : ''}
+        </div>
+
+        <div class="surf-card border rounded-2xl overflow-hidden shadow-sm" style="border-color:${activeDc.border}55;">
+          <div class="px-4 py-3 flex items-center justify-between gap-2" style="background-color:${activeDc.bg};color:${activeDc.fg};">
+            <div class="text-sm font-extrabold">${isInf ? `Divisional ${state.zone}` : `Grupo ${state.zone}`} · ${state.cat === 'GENERAL' ? 'Tabla General' : (isInf ? 'Cat. ' + state.cat : (FUTSAL_DIV_LABELS[state.cat] || state.cat))}</div>
+            <div class="text-xs font-semibold shrink-0" style="color:${activeDc.sub};">Tocá un club</div>
+          </div>
+          <div class="w-full overflow-hidden">
+            <table class="w-full table-fixed border-collapse">
+              <thead>
+                <tr class="text-xs txt-muted border-b bdr-main surf-inset">
+                  <th class="py-2 pl-1.5 pr-0.5 text-center font-bold w-[26px]">#</th>
+                  <th class="py-2 px-1 text-left font-bold">Club</th>
+                  <th class="py-2 px-0.5 text-center font-bold w-[29px]">PJ</th>
+                  <th class="py-2 px-0.5 text-center font-bold w-[27px]">G</th>
+                  <th class="py-2 px-0.5 text-center font-bold w-[24px]">E</th>
+                  <th class="py-2 px-0.5 text-center font-bold w-[24px]">P</th>
+                  <th class="py-2 px-0.5 text-center font-bold w-[36px]">DG</th>
+                  <th class="py-2 pl-0.5 pr-2 text-right font-extrabold w-[35px] txt-main">PTS</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y bdr-main">
+                ${regularRows.length ? regularRows.map((r, i) => `
+                  <tr onclick="openClubView('${state.league}','${state.zone}',${jsArg(r[0])})" class="cursor-pointer transition">
+                    <td class="py-2.5 pl-1.5 pr-0.5 text-center">${i < 3 ? `<span class="medal-${i+1} w-[19px] h-[19px] rounded-full text-[11px] font-extrabold inline-flex items-center justify-center tabular-nums leading-none">${i+1}</span>` : `<span class="text-xs font-bold txt-muted tabular-nums">${i+1}</span>`}</td>
+                    <td class="py-2.5 px-1 overflow-hidden"><div class="flex items-center gap-1.5 min-w-0">${crestHtml(r[0], 22)}<span class="text-[12.5px] font-bold truncate leading-tight">${escapeHtml(r[0])}</span></div></td>
+                    <td class="py-2.5 px-0.5 text-center text-xs tabular-nums txt-muted font-medium">${r[1]}</td>
+                    <td class="py-2.5 px-0.5 text-center text-xs tabular-nums txt-muted font-medium">${r[2]}</td>
+                    <td class="py-2.5 px-0.5 text-center text-xs tabular-nums txt-muted font-medium">${r[3]}</td>
+                    <td class="py-2.5 px-0.5 text-center text-xs tabular-nums txt-muted font-medium">${r[4]}</td>
+                    <td class="py-2.5 px-0.5 text-center text-xs tabular-nums txt-muted font-medium">${r[7] > 0 ? '+' + r[7] : r[7]}</td>
+                    <td class="py-2.5 pl-0.5 pr-2 text-right text-[12.5px] font-extrabold tabular-nums txt-main">${r[8]}</td>
+                  </tr>`).join('') : `<tr><td colspan="8" class="p-5 text-center text-sm txt-muted">Sin datos cargados todavía para esta tabla.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderMatchCard(key, m, cats) {
+      const expanded = !!state.expandedMatches[key];
+      const hBye = !m.h || m.h === 'LIBRE' || m.h === '-';
+      const aBye = !m.a || m.a === 'LIBRE' || m.a === '-';
+      if (hBye || aBye) {
+        const club = hBye ? m.a : m.h;
+        return `<div class="surf-card border rounded-2xl px-4 py-3.5 flex items-center justify-between gap-2 shadow-sm"><div class="flex items-center gap-2.5 min-w-0">${crestHtml(club, 28)}<span class="text-sm font-bold truncate">${escapeHtml(club)}</span></div><span class="text-xs font-bold px-3 py-1 rounded-full surf-inset border txt-muted shrink-0">LIBRE</span></div>`;
+      }
+      const ph = parseInt(m.ph, 10), pa = parseInt(m.pa, 10);
+      const hWin = !isNaN(ph) && !isNaN(pa) && ph > pa, aWin = !isNaN(ph) && !isNaN(pa) && pa > ph;
+      const hasPromo = cats.length >= 8 && /^\d{2,4}$/.test(String(cats[0] || '').trim());
+      return `
+        <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+          <button onclick="toggleMatch('${key}')" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left">
+            <div class="flex items-center gap-2 flex-1 min-w-0">${crestHtml(m.h, 30)}<span class="text-sm leading-snug line-clamp-2 ${hWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(m.h)}</span></div>
+            <div class="flex flex-col items-center shrink-0 px-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider txt-muted mb-0.5">Puntos</div>
+              <div class="px-2.5 py-1 rounded-xl surf-inset border text-base font-extrabold tabular-nums"><span class="${hWin?'adij-accent-text':''}">${escapeHtml(m.ph||'-')}</span> : <span class="${aWin?'adij-accent-text':''}">${escapeHtml(m.pa||'-')}</span></div>
+              <div class="text-xs font-semibold txt-muted mt-1">${expanded ? 'Ocultar ▲' : 'Goles ▼'}</div>
+            </div>
+            <div class="flex items-center justify-end gap-2 flex-1 min-w-0 text-right"><span class="text-sm leading-snug line-clamp-2 ${aWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(m.a)}</span>${crestHtml(m.a, 30)}</div>
+          </button>
+          ${expanded ? `<div class="border-t bdr-main surf-inset px-3.5 py-3 space-y-2"><div class="text-[11px] font-bold uppercase tracking-wider txt-muted">Goles por categoría</div><div class="grid grid-cols-2 gap-2">${cats.map((c, ci) => {
+            const pair = m.s[ci] || ['-','-'], isPromo = hasPromo && ci >= 6;
+            return `<div class="flex items-center justify-between rounded-xl surf-card border px-3 py-2 text-sm ${isPromo?'border-dashed':'club-ring'}" style="${!isPromo&&hasPromo?'border-left:3px solid #1f497d;':''}"><div class="min-w-0"><span class="font-bold text-sm txt-main">${escapeHtml(formatCatLabel(c))}</span>${isPromo?'<span class="block text-[10.5px] font-semibold txt-main opacity-80 leading-tight">Promocional</span>':''}</div><span class="tabular-nums font-extrabold">${escapeHtml(pair[0]||'-')} - ${escapeHtml(pair[1]||'-')}</span></div>`;
+          }).join('')}</div></div>` : ''}
+        </div>`;
+    }
+
+    const BOLETINES_LIST = [{"id":"1MZF7HOlGBsKgCVDLuHw8M-Rs7dfMehsP","title":"01-26.pdf","url":"https://drive.google.com/file/d/1MZF7HOlGBsKgCVDLuHw8M-Rs7dfMehsP/view?usp=drive_web"},{"id":"1VuFqT9e_oYZbqXDHR_gPlBYbYWoupWxk","title":"02-26.pdf","url":"https://drive.google.com/file/d/1VuFqT9e_oYZbqXDHR_gPlBYbYWoupWxk/view?usp=drive_web"},{"id":"1yYfGb5om00YNBdZaK6wpTj4bBQdxxZgo","title":"03-26.pdf","url":"https://drive.google.com/file/d/1yYfGb5om00YNBdZaK6wpTj4bBQdxxZgo/view?usp=drive_web"},{"id":"1IkELRTB-hiCO6GT7rdLLagvrzGyOPWiI","title":"04-26.pdf","url":"https://drive.google.com/file/d/1IkELRTB-hiCO6GT7rdLLagvrzGyOPWiI/view?usp=drive_web"},{"id":"11E0XcoNpHPLZVeMDJ66DHK3JcPDkHV6i","title":"05-26.pdf","url":"https://drive.google.com/file/d/11E0XcoNpHPLZVeMDJ66DHK3JcPDkHV6i/view?usp=drive_web"},{"id":"17s7M0UtfhSmSWSSFQquZQ3XfCxFg2syE","title":"06-26.pdf","url":"https://drive.google.com/file/d/17s7M0UtfhSmSWSSFQquZQ3XfCxFg2syE/view?usp=drive_web"},{"id":"1I6XRkT-MCdmxDQNCoo6weCfCbiiqJRrZ","title":"07-26.pdf","url":"https://drive.google.com/file/d/1I6XRkT-MCdmxDQNCoo6weCfCbiiqJRrZ/view?usp=drive_web"},{"id":"1gFt3KsRfnQhgJWftn1NVyzmlNXs4Ip7k","title":"08-26.pdf","url":"https://drive.google.com/file/d/1gFt3KsRfnQhgJWftn1NVyzmlNXs4Ip7k/view?usp=drive_web"},{"id":"1C5kdPCyNVj28JlU-Dvk2UaOGQhnmfFs7","title":"09-26.pdf","url":"https://drive.google.com/file/d/1C5kdPCyNVj28JlU-Dvk2UaOGQhnmfFs7/view?usp=drive_web"},{"id":"1kU1_00s_gxOUDrp7Tg1jONI80jZIYsnQ","title":"10-26.pdf","url":"https://drive.google.com/file/d/1kU1_00s_gxOUDrp7Tg1jONI80jZIYsnQ/view?usp=drive_web"},{"id":"1W-rtfUC3h_Ll29OJ2tm9dcxEImalOzhq","title":"11-26.pdf","url":"https://drive.google.com/file/d/1W-rtfUC3h_Ll29OJ2tm9dcxEImalOzhq/view?usp=drive_web"},{"id":"1DN88puNcq4qQsaK1pxdpjblYatAYwy55","title":"12-26.pdf","url":"https://drive.google.com/file/d/1DN88puNcq4qQsaK1pxdpjblYatAYwy55/view?usp=drive_web"},{"id":"1KNNGcLwWdANGolN7IB8PQsna-lxfZCDo","title":"13-26.pdf","url":"https://drive.google.com/file/d/1KNNGcLwWdANGolN7IB8PQsna-lxfZCDo/view?usp=drive_web"},{"id":"1Spd-bl6v7V1xE7L0_AsainiaPnG9Y8p_","title":"14-26.pdf","url":"https://drive.google.com/file/d/1Spd-bl6v7V1xE7L0_AsainiaPnG9Y8p_/view?usp=drive_web"},{"id":"1H-O6DYXvj1w1WKjiE8FoyGYLSVwevMOm","title":"15-26.pdf","url":"https://drive.google.com/file/d/1H-O6DYXvj1w1WKjiE8FoyGYLSVwevMOm/view?usp=drive_web"},{"id":"1MvSiviEsk1q6ZAPbKA7aYywaXulN08zB","title":"16-26.pdf","url":"https://drive.google.com/file/d/1MvSiviEsk1q6ZAPbKA7aYywaXulN08zB/view?usp=drive_web"},{"id":"1tvie5gyn4eXUZ0c7R4m8nBBVSkKdanbd","title":"17-26.pdf","url":"https://drive.google.com/file/d/1tvie5gyn4eXUZ0c7R4m8nBBVSkKdanbd/view?usp=drive_web"},{"id":"12jBkIyq3dDCqXiz1Q76rPhbVWZ6wz5jl","title":"18-26.pdf","url":"https://drive.google.com/file/d/12jBkIyq3dDCqXiz1Q76rPhbVWZ6wz5jl/view?usp=drive_web"},{"id":"1wKL63mP0qgLFuDUPlAjoQJLBClzUp458","title":"19-26.pdf","url":"https://drive.google.com/file/d/1wKL63mP0qgLFuDUPlAjoQJLBClzUp458/view?usp=drive_web"},{"id":"1IJRZtt2VQXSPdGpQLDCaQSXvZe_6FybY","title":"20-26.pdf","url":"https://drive.google.com/file/d/1IJRZtt2VQXSPdGpQLDCaQSXvZe_6FybY/view?usp=drive_web"},{"id":"1b1SPOLdw-6UrWUo8fpHBRVk9Wj0Ndywh","title":"21-26.pdf","url":"https://drive.google.com/file/d/1b1SPOLdw-6UrWUo8fpHBRVk9Wj0Ndywh/view?usp=drive_web"},{"id":"1ryS2powxj8EweAr3fWKUbyiW_HpfoH_P","title":"22-26.pdf","url":"https://drive.google.com/file/d/1ryS2powxj8EweAr3fWKUbyiW_HpfoH_P/view?usp=drive_web"},{"id":"1bZUzk6W2FycC8NB39OHuXThUzt-ACO3s","title":"23-26.pdf","url":"https://drive.google.com/file/d/1bZUzk6W2FycC8NB39OHuXThUzt-ACO3s/view?usp=drive_web"},{"id":"18Mj6u1cU9g-BTa04pmv7iYHvOvPZiH7s","title":"24-26.pdf","url":"https://drive.google.com/file/d/18Mj6u1cU9g-BTa04pmv7iYHvOvPZiH7s/view?usp=drive_web"},{"id":"1jw6QGanvfJgS-hkZI8f5ORJpDBBT1aZS","title":"25-26.pdf","url":"https://drive.google.com/file/d/1jw6QGanvfJgS-hkZI8f5ORJpDBBT1aZS/view?usp=drive_web"},{"id":"1SsFEbhLZleJl3ha-hja-H1lZjQLCG8G5","title":"26-26.pdf","url":"https://drive.google.com/file/d/1SsFEbhLZleJl3ha-hja-H1lZjQLCG8G5/view?usp=drive_web"},{"id":"1DJM4FZHrU7kDdIy4iog-NnE46GLg800K","title":"27-26.pdf","url":"https://drive.google.com/file/d/1DJM4FZHrU7kDdIy4iog-NnE46GLg800K/view?usp=drive_web"},{"id":"1w5j0b3niTqgBDGJ1F56HTcdi2h31TQ03","title":"28-26.pdf","url":"https://drive.google.com/file/d/1w5j0b3niTqgBDGJ1F56HTcdi2h31TQ03/view?usp=drive_web"},{"id":"17THOPllBZpe9D2SiO5b3S-AHKI0CK3cE","title":"29-26.pdf","url":"https://drive.google.com/file/d/17THOPllBZpe9D2SiO5b3S-AHKI0CK3cE/view?usp=drive_web"},{"id":"1zY2j7hgOO80Hz5xI3dwQEyAy5eqdFEeO","title":"30-26.pdf","url":"https://drive.google.com/file/d/1zY2j7hgOO80Hz5xI3dwQEyAy5eqdFEeO/view?usp=drive_web"}];
+
+    function updateResSearch(val) {
+      state.resSearch = val;
+      const box = document.getElementById('res-results-list');
+      if (box) box.innerHTML = renderResultsListInner();
+      const nav = document.getElementById('res-fecha-nav');
+      if (nav) nav.classList.toggle('opacity-45', !!val.trim());
+    }
+    function clearResSearch() { state.resSearch = ''; render(); }
+    function updateBoletinSearch(val) {
+      state.boletinSearch = val;
+      const box = document.getElementById('boletines-list');
+      if (box) box.innerHTML = renderBoletinesInner();
+    }
+    function updateClubHistSearch(val) {
+      state.clubHistorySearch = val;
+      const box = document.getElementById('club-hist-list');
+      if (box) box.innerHTML = renderClubHistoryListInner();
+    }
+    function showAllClubHistory() { state.clubHistoryShowAll = true; render(); }
+
+    function renderResultsListInner() {
+      const blocks = HIST_IDX[state.league][state.resGroup] || [];
+      const q = state.resSearch.trim().toLowerCase();
+      const dc = divColor(state.resGroup);
+      if (q) {
+        const hits = [];
+        for (const b of blocks) {
+          for (const m of b.matches) {
+            if (m.h.toLowerCase().includes(q) || (m.a && m.a.toLowerCase().includes(q))) {
+              hits.push({ title: b.title, fecha: fechaNum(b.title), cats: b.cats, m });
+            }
+          }
+        }
+        if (!hits.length) return `<div class="surf-card border rounded-2xl p-5 text-sm txt-muted text-center">No se encontraron partidos para “${escapeHtml(state.resSearch)}”.</div>`;
+        return `<div class="flex items-center justify-between px-0.5"><span class="text-xs font-bold uppercase tracking-wider txt-muted">${hits.length} resultado(s)</span><button onclick="clearResSearch()" class="text-xs font-extrabold adij-accent-text">Limpiar</button></div>` +
+          hits.map((h, i) => renderMatchCard(`rs_${i}`, h.m, h.cats)).join('');
+      }
+      const block = blocks[state.resFechaIdx];
+      if (!block) return `<div class="surf-card border rounded-2xl p-5 text-center text-sm txt-muted">Sin resultados publicados todavía para esta selección.</div>`;
+      return `
+        <div class="px-3 py-2 rounded-xl flex items-center justify-between" style="background-color:${dc.bg};color:${dc.fg};">
+          <span class="text-sm font-extrabold">${escapeHtml(block.title.replace(/^ZONA\s+([ABCD])\b/i,'DIVISIONAL $1'))}</span>
+          <span class="text-xs font-semibold">Tocá para ver goles</span>
+        </div>
+        <div class="space-y-3">${block.matches.map((m,i)=>renderMatchCard(`r_${state.resFechaIdx}_${i}`,m,block.cats)).join('')}</div>`;
+    }
+
+    function renderResults() {
+      const isInf = state.league === 'infantil';
+      const groups = isInf ? [{id:'A',label:'A'},{id:'B',label:'B'},{id:'C',label:'C'},{id:'D',label:'D'}] : [{id:'G1',label:'Grupo 1'},{id:'G2',label:'Grupo 2'},{id:'INT',label:'Interzonal'}];
+      if (!groups.some(g => g.id === state.resGroup)) { state.resGroup = groups[0].id; state.resFechaIdx = 0; }
+      const blocks = HIST_IDX[state.league][state.resGroup] || [];
+      if (state.resFechaIdx >= blocks.length) state.resFechaIdx = 0;
+      const hasPrev = state.resFechaIdx < blocks.length - 1;
+      const hasNext = state.resFechaIdx > 0;
+
+      return `
+        ${renderLeagueSwitch()}
+        <div class="grid ${isInf ? 'grid-cols-4' : 'grid-cols-3'} gap-2">
+          ${groups.map(g => {
+            const gdc = divColor(g.id), active = state.resGroup === g.id;
+            return `<button onclick="setResGroup('${g.id}')" style="${active?`background-color:${gdc.bg};color:${gdc.fg};border:1.5px solid ${gdc.border};`:`border-bottom:3px solid ${gdc.bg};`}" class="min-h-[48px] py-2 px-1 rounded-xl ${isInf?'text-lg':'text-sm'} font-extrabold transition flex items-center justify-center gap-1.5 ${active?'':'surf-card border txt-main'}">${active?'':`<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${gdc.dot};"></span>`}<span>${g.label}</span></button>`;
+          }).join('')}
+        </div>
+        ${blocks.length ? `
+          <div id="res-fecha-nav" class="flex items-center gap-2 transition ${state.resSearch.trim() ? 'opacity-45' : ''}">
+            <button onclick="setResFechaIdx(${state.resFechaIdx + 1})" ${hasPrev ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasPrev ? '' : 'opacity-40 cursor-not-allowed'}">←</button>
+            <div class="relative flex-1 min-w-0">
+              <select onchange="setResFechaIdx(this.value)" aria-label="Elegir fecha" class="fecha-select w-full appearance-none rounded-xl surf-card border pl-3.5 pr-9 py-2.5 text-sm font-extrabold txt-main outline-none">
+                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}${i === 0 ? ' (Última)' : ''}</option>`).join('')}
+              </select>
+              <svg class="w-4 h-4 txt-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <button onclick="setResFechaIdx(${state.resFechaIdx - 1})" ${hasNext ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasNext ? '' : 'opacity-40 cursor-not-allowed'}">→</button>
+          </div>
+          <div class="flex items-center gap-2 surf-card border rounded-2xl px-3.5 py-2.5 shadow-sm">
+            <svg class="w-4 h-4 txt-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" value="${escapeHtml(state.resSearch)}" oninput="updateResSearch(this.value)" placeholder="Buscar club en las ${blocks.length} fechas..." class="w-full bg-transparent text-sm font-medium outline-none txt-main placeholder:opacity-60" />
+          </div>
+        ` : ''}
+        <div id="res-results-list" class="space-y-3">${renderResultsListInner()}</div>`;
+    }
+
+    function renderFixture() {
+      const isInf = state.league === 'infantil';
+      const groups = isInf ? [{id:'A',label:'A'},{id:'B',label:'B'},{id:'C',label:'C'},{id:'D',label:'D'}] : [{id:'G1',label:'Grupo 1'},{id:'G2',label:'Grupo 2'},{id:'INT',label:'Interzonal'}];
+      if (!groups.some(g => g.id === state.resGroup)) { state.resGroup = groups[0].id; state.resFechaIdx = 0; }
+      const blocks = [...(HIST_IDX[state.league][state.resGroup] || [])].sort((a, b) => fechaNum(a.title) - fechaNum(b.title));
+      if (state.resFechaIdx >= blocks.length) state.resFechaIdx = 0;
+      const block = blocks[state.resFechaIdx];
+      const dc = divColor(state.resGroup);
+      const hasPrev = state.resFechaIdx > 0;
+      const hasNext = state.resFechaIdx < blocks.length - 1;
+
+      return `
+        ${renderLeagueSwitch()}
+        <div class="grid ${isInf ? 'grid-cols-4' : 'grid-cols-3'} gap-2">
+          ${groups.map(g => {
+            const gdc = divColor(g.id), active = state.resGroup === g.id;
+            return `<button onclick="setResGroup('${g.id}')" style="${active?`background-color:${gdc.bg};color:${gdc.fg};border:1.5px solid ${gdc.border};`:`border-bottom:3px solid ${gdc.bg};`}" class="min-h-[48px] py-2 px-1 rounded-xl ${isInf?'text-lg':'text-sm'} font-extrabold transition flex items-center justify-center gap-1.5 ${active?'':'surf-card border txt-main'}">${active?'':`<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${gdc.dot};"></span>`}<span>${g.label}</span></button>`;
+          }).join('')}
+        </div>
+        ${blocks.length ? `
+          <div class="flex items-center gap-2">
+            <button onclick="setResFechaIdx(${state.resFechaIdx - 1})" ${hasPrev ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasPrev ? '' : 'opacity-40 cursor-not-allowed'}">←</button>
+            <div class="relative flex-1 min-w-0">
+              <select onchange="setResFechaIdx(this.value)" aria-label="Elegir fecha del fixture" class="fecha-select w-full appearance-none rounded-xl surf-card border pl-3.5 pr-9 py-2.5 text-sm font-extrabold txt-main outline-none">
+                ${blocks.map((b, i) => `<option value="${i}" ${i === state.resFechaIdx ? 'selected' : ''}>Fecha ${fechaNum(b.title)}</option>`).join('')}
+              </select>
+              <svg class="w-4 h-4 txt-muted pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <button onclick="setResFechaIdx(${state.resFechaIdx + 1})" ${hasNext ? '' : 'disabled'} class="px-3.5 py-2.5 rounded-xl surf-card border text-sm font-extrabold shrink-0 ${hasNext ? '' : 'opacity-40 cursor-not-allowed'}">→</button>
+          </div>
+        ` : ''}
+        ${block ? `<div class="surf-card border rounded-2xl overflow-hidden shadow-sm"><div class="px-4 py-2.5 flex items-center justify-between" style="background-color:${dc.bg};color:${dc.fg};"><span class="text-sm font-extrabold">Fixture · ${escapeHtml(block.title.replace(/^ZONA\s+([ABCD])\b/i,'DIVISIONAL $1'))}</span><span class="text-xs font-semibold">${block.matches.length} cruces</span></div><div class="divide-y bdr-main">${block.matches.map(m => {
+          const hBye = !m.h || m.h==='LIBRE' || m.h==='-', aBye = !m.a || m.a==='LIBRE' || m.a==='-';
+          if (hBye || aBye) { const c = hBye ? m.a : m.h; return `<div class="px-3.5 py-3 flex items-center justify-between"><div class="flex items-center gap-2">${crestHtml(c,24)}<span class="text-sm font-bold">${escapeHtml(c)}</span></div><span class="text-xs font-bold px-2.5 py-0.5 rounded-full surf-inset border txt-muted">LIBRE</span></div>`; }
+          return `<div class="px-3.5 py-3 flex items-center justify-between gap-2"><div class="flex items-center gap-2 flex-1 min-w-0">${crestHtml(m.h,24)}<span class="text-sm font-bold truncate">${escapeHtml(m.h)}</span></div><span class="text-xs font-extrabold txt-muted px-2">vs</span><div class="flex items-center justify-end gap-2 flex-1 min-w-0">${crestHtml(m.a,24).replace('<img','<img style="order:2"')}<span class="text-sm font-bold truncate text-right">${escapeHtml(m.a)}</span></div></div>`;
+        }).join('')}</div></div>` : `<div class="surf-card border rounded-2xl p-5 text-center text-sm txt-muted">Sin fixture cargado todavía para esta selección.</div>`}`;
+    }
+
+    function renderDocsBranchSwitch() {
+      return `
+        <div class="grid grid-cols-2 p-1 rounded-2xl surf-card border gap-1">
+          <button onclick="setDocsBranch('infantil')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.docsBranch==='infantil'?'adij-switch-active':'txt-muted'}">Fútbol Infantil</button>
+          <button onclick="setDocsBranch('futsal')" class="py-2.5 rounded-xl text-sm font-bold transition ${state.docsBranch==='futsal'?'adij-switch-active':'txt-muted'}">Futsal</button>
+        </div>`;
+    }
+
+    function renderBoletinesInner() {
+      const list = [...BOLETINES_LIST].reverse();
+      const q = (state.boletinSearch || '').trim().toLowerCase();
+      const filtered = q ? list.filter(b => b.title.toLowerCase().includes(q)) : list;
+      if (!filtered.length) return `<div class="surf-card border rounded-2xl p-4 text-sm txt-muted text-center">No se encontró ese boletín.</div>`;
+      return filtered.map((b, i) => {
+        const cleanNum = b.title.replace(/\.pdf$/i, '').replace('-', ' / 20');
+        const isLatest = !q && i === 0;
+        return `
+          <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 surf-card border rounded-2xl px-4 py-3.5 shadow-sm transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl surf-inset border flex items-center justify-center shrink-0 adij-accent-text">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold truncate">Boletín N° ${escapeHtml(cleanNum)}</span>
+                  ${isLatest ? '<span class="text-xs font-bold px-2 py-0.5 rounded-full adij-btn-primary shrink-0">Nuevo</span>' : ''}
+                </div>
+                <div class="text-xs font-medium txt-muted truncate mt-0.5">Archivo ${escapeHtml(b.title)} · PDF</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold adij-accent-text shrink-0">Abrir ↗</span>
+          </a>`;
+      }).join('');
+    }
+
+    function renderBoletines() {
+      const folderUrl = state.docsBranch === 'infantil' ? CONFIG.BOLETINES_INFANTIL_CARPETA : CONFIG.BOLETINES_FUTSAL_CARPETA;
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <h2 class="text-lg font-extrabold">Boletines Oficiales</h2>
+            <a href="${escapeHtml(folderUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold adij-accent-text shrink-0">Carpeta Drive ↗</a>
+          </div>
+          ${renderDocsBranchSwitch()}
+          ${state.docsBranch === 'infantil' ? `
+            <div class="flex items-center gap-2 surf-card border rounded-2xl px-3.5 py-2.5 shadow-sm">
+              <svg class="w-4 h-4 txt-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" value="${escapeHtml(state.boletinSearch || '')}" oninput="updateBoletinSearch(this.value)" placeholder="Buscar número de boletín (ej: 28)..." class="w-full bg-transparent text-sm font-medium outline-none txt-main placeholder:opacity-60" />
+            </div>
+            <div id="boletines-list" class="space-y-2.5">${renderBoletinesInner()}</div>
+          ` : `
+            <div class="surf-card border rounded-2xl p-5 space-y-4 shadow-sm">
+              <div class="text-base font-extrabold">Carpeta de Boletines · Futsal</div>
+              <p class="text-xs font-medium txt-muted leading-relaxed">Accedé a los boletines oficiales de Futsal publicados en Google Drive.</p>
+              <a href="${escapeHtml(folderUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-3 rounded-xl adij-btn-primary text-sm font-bold text-center shadow-sm">Abrir Carpeta de Futsal ↗</a>
+            </div>
+          `}
+        </div>`;
+    }
+
+    function renderReglamento() {
+      const pdfUrl = state.docsBranch === 'infantil' ? CONFIG.REGLAMENTO_INFANTIL_PDF : CONFIG.REGLAMENTO_FUTSAL_PDF;
+      const previewUrl = pdfUrl.replace(/\/view(\?.*)?$/, '/preview');
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <h2 class="text-lg font-extrabold">Reglamento Oficial</h2>
+            <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold adij-accent-text shrink-0">Pantalla completa ↗</a>
+          </div>
+          ${renderDocsBranchSwitch()}
+          <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+            <iframe src="${escapeHtml(previewUrl)}" class="w-full h-[64vh] border-0 bg-white" title="Reglamento ADIJ Lomas" loading="lazy"></iframe>
+          </div>
+          <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-3 rounded-xl adij-btn-primary text-sm font-bold text-center shadow-sm">Descargar / Abrir PDF ↗</a>
+        </div>`;
+    }
+
+    function getClubMatchHistory(league, zone, clubName) {
+      const out = [];
+      const blocks = league === 'infantil'
+        ? (HIST_IDX.infantil[zone] || [])
+        : [...(HIST_IDX.futsal[zone === 'A2' ? 'G2' : 'G1'] || []), ...(HIST_IDX.futsal.INT || [])].sort((a, b) => fechaNum(b.title) - fechaNum(a.title));
+      for (const b of blocks) {
+        const m = b.matches.find(x => x.h === clubName || x.a === clubName);
+        if (m) out.push({ title: b.title, fecha: fechaNum(b.title), cats: b.cats, m });
+      }
+      return out;
+    }
+
+    function renderClubHistoryListInner() {
+      const { league, zone, name } = state.selectedClub;
+      const all = getClubMatchHistory(league, zone, name);
+      const q = (state.clubHistorySearch || '').trim().toLowerCase();
+      const filtered = q ? all.filter(item => {
+        const rival = item.m.h === name ? item.m.a : item.m.h;
+        return rival.toLowerCase().includes(q) || String(item.fecha).includes(q);
+      }) : all;
+      const limit = (q || state.clubHistoryShowAll) ? filtered.length : 8;
+      const slice = filtered.slice(0, limit);
+      if (!slice.length) return `<div class="surf-card border rounded-2xl p-4 text-sm txt-muted text-center">Sin partidos registrados para este club.</div>`;
+      let html = slice.map((item, i) => renderMatchCard(`ch_${item.fecha}_${i}`, item.m, item.cats)).join('');
+      if (filtered.length > limit) {
+        html += `<button onclick="showAllClubHistory()" class="w-full py-3 rounded-2xl surf-card border text-sm font-bold adij-accent-text shadow-sm">Ver las ${filtered.length} fechas ▼</button>`;
+      }
+      return html;
+    }
+
+    function renderClubPage() {
+      const { league, zone, name } = state.selectedClub;
+      const theme = getClubTheme(name);
+      let body = '';
+      if (league === 'infantil') {
+        const zd = DATA.infantil.zonas[zone] || { general: [], categorias: {} };
+        const gIdx = zd.general.findIndex(r => r[0] === name);
+        if (gIdx >= 0) {
+          const r = zd.general[gIdx];
+          body += `
+            <div class="rounded-2xl surf-card border club-ring p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-bold text-sm">Tabla General</span>
+                <span class="px-3 py-1 rounded-full club-badge-primary text-sm font-bold tabular-nums">${gIdx + 1}° · ${r[8]} pts</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5 text-center">
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[1]}</div><div class="text-xs txt-muted">PJ</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[2]}</div><div class="text-xs txt-muted">G</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[3]}</div><div class="text-xs txt-muted">E</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[4]}</div><div class="text-xs txt-muted">P</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[7] > 0 ? '+' + r[7] : r[7]}</div><div class="text-xs txt-muted">DG</div></div>
+              </div>
+            </div>`;
+        }
+        const catRows = [];
+        for (const c of Object.keys(zd.categorias)) {
+          const ci = zd.categorias[c].findIndex(r => r[0] === name);
+          if (ci >= 0) catRows.push({ c, pos: ci + 1, pts: zd.categorias[c][ci][8] });
+        }
+        if (catRows.length) {
+          body += `<div class="space-y-2"><div class="text-xs font-bold uppercase tracking-wider txt-muted px-0.5">Posición por categoría</div><div class="grid grid-cols-4 gap-2">${catRows.map(x => `<button onclick="go('standings', {league:'infantil', zone:'${zone}', cat:'${x.c}'})" class="rounded-2xl border surf-card club-ring px-2 py-2.5 text-center shadow-sm"><div class="text-xs font-semibold txt-muted">${x.c}</div><div class="text-lg font-extrabold adij-accent-text leading-tight mt-0.5 tabular-nums">${x.pos}°</div><div class="text-xs font-semibold txt-main tabular-nums">${x.pts} pts</div></button>`).join('')}</div></div>`;
+        }
+      } else {
+        const gd = DATA.futsal.grupos[zone] || { GENERAL: [] };
+        const gIdx = (gd.GENERAL || []).findIndex(r => r[0] === name);
+        if (gIdx >= 0) {
+          const r = gd.GENERAL[gIdx];
+          body += `
+            <div class="rounded-2xl surf-card border club-ring p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-bold text-sm">Tabla General Futsal</span>
+                <span class="px-3 py-1 rounded-full club-badge-primary text-sm font-bold tabular-nums">${gIdx + 1}° · ${r[8]} pts</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5 text-center">
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[1]}</div><div class="text-xs txt-muted">PJ</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[2]}</div><div class="text-xs txt-muted">G</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[3]}</div><div class="text-xs txt-muted">E</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[4]}</div><div class="text-xs txt-muted">P</div></div>
+                <div class="rounded-xl surf-inset py-2"><div class="text-base font-extrabold tabular-nums">${r[7] > 0 ? '+' + r[7] : r[7]}</div><div class="text-xs txt-muted">DG</div></div>
+              </div>
+            </div>`;
+        }
+      }
+
+      const hist = getClubMatchHistory(league, zone, name);
+      if (hist.length) {
+        body += `
+          <div class="space-y-2.5 pt-1">
+            <div class="text-xs font-bold uppercase tracking-wider txt-muted px-0.5">Historial de jornadas (${hist.length})</div>
+            <div class="flex items-center gap-2 surf-card border rounded-2xl px-3.5 py-2.5 shadow-sm">
+              <svg class="w-4 h-4 txt-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" value="${escapeHtml(state.clubHistorySearch || '')}" oninput="updateClubHistSearch(this.value)" placeholder="Buscar rival o fecha..." class="w-full bg-transparent text-sm font-medium outline-none txt-main placeholder:opacity-60" />
+            </div>
+            <div id="club-hist-list" class="space-y-2.5">${renderClubHistoryListInner()}</div>
+          </div>`;
+      }
+
+      return `
+        <div id="club-page-wrap" class="club-themed space-y-4" style="${clubThemeStyleAttr(theme)}">
+          <button onclick="goBack()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full surf-card border club-back-btn text-sm font-bold shadow-sm">
+            <svg class="w-4 h-4 adij-accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+            <span>Volver</span>
+          </button>
+          <div class="club-hero flex items-center gap-3.5 rounded-2xl p-4 shadow-md">
+            <div class="w-[70px] h-[70px] rounded-2xl bg-white shadow-md flex items-center justify-center p-1.5 shrink-0">${crestHtml(name, 56)}</div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold uppercase tracking-wider text-white/85">${league === 'infantil' ? `Fútbol Infantil · Divisional ${zone}` : `Futsal · Grupo ${zone}`}</div>
+              <h2 class="text-xl font-extrabold leading-tight mt-0.5 break-words text-white">${escapeHtml(name)}</h2>
+            </div>
+          </div>
+          ${body}
+        </div>`;
+    }
+
+    function render() {
+      const main = document.getElementById('main-content');
+      if (state.loading) {
+        main.innerHTML = `<div class="surf-card border rounded-2xl p-8 text-center space-y-2 shadow-sm"><div class="text-sm font-extrabold">Cargando datos en vivo…</div><div class="text-xs txt-muted">Conectando con ADIJ_ADMIN</div></div>`;
+        return;
+      }
+      if (state.error) {
+        main.innerHTML = `<div class="surf-card border rounded-2xl p-6 text-center space-y-3 shadow-sm"><div class="text-sm font-bold">${escapeHtml(state.error)}</div><button onclick="location.reload()" class="px-4 py-2 rounded-xl adij-btn-primary text-xs font-bold">Reintentar</button></div>`;
+        return;
+      }
+      if (state.page === 'home') main.innerHTML = renderHome();
+      else if (state.page === 'standings') main.innerHTML = renderStandings();
+      else if (state.page === 'results') main.innerHTML = renderResults();
+      else if (state.page === 'fixture') main.innerHTML = renderFixture();
+      else if (state.page === 'boletines') main.innerHTML = renderBoletines();
+      else if (state.page === 'reglamento') main.innerHTML = renderReglamento();
+      else if (state.page === 'club') main.innerHTML = renderClubPage();
+
+      const activeTab = state.page === 'club' ? state.prevPage : state.page;
+      for (const p of ['home', 'standings', 'results', 'fixture', 'boletines', 'reglamento']) {
+        const btn = document.getElementById('nav-' + p);
+        if (btn) btn.className = `min-w-0 flex flex-col items-center justify-center py-2 px-0.5 rounded-xl text-[10.5px] transition ${p === activeTab ? 'nav-btn-active font-extrabold' : 'nav-btn font-semibold'}`;
+      }
+    }
+
+    render();
+    loadLiveData();
+  </script>
+</body>
+</html>
