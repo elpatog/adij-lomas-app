@@ -899,7 +899,7 @@
             </span>
           </div>
           <p class="text-sm font-medium text-white/95 leading-relaxed max-w-[350px] mx-auto">
-            Consultá tablas de posiciones, resultados fecha por fecha, fixture completo, boletines oficiales y reglamento de la liga.
+            Consultá tablas, copas y llaves, resultados fecha por fecha, fixture completo, boletines oficiales y reglamento de la liga.
           </p>
         </section>
 
@@ -1061,12 +1061,17 @@
     function renderStandings() {
       const isInf = state.league === 'infantil';
       const infTourneys = [...new Set(TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid).map(t => t.nombre))];
+      const futTourneys = [...new Set(TORNEOS.filter(t => t.rama === 'FUTSAL' && t.activo && t.tablasSid).map(t => t.nombre))];
       if (isInf && infTourneys.length && !infTourneys.includes(state.infTourney)) state.infTourney = infTourneys[0];
-      const tourneyBar = (isInf && infTourneys.length > 1) ? `
-        <div class="grid grid-cols-2 gap-1.5">
-          ${infTourneys.map(tn => {
-            const act = state.infTourney === tn;
-            return `<button onclick="setInfTourney(${jsArg(tn)})" class="px-2 py-2 rounded-xl text-xs font-extrabold text-center truncate transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
+      if (!isInf && futTourneys.length && !futTourneys.includes(state.futTourney)) state.futTourney = futTourneys[0];
+      const activeTourneys = isInf ? infTourneys : (futTourneys.length ? futTourneys : ['Torneo de Verano']);
+      const currentTourney = isInf ? state.infTourney : (state.futTourney || activeTourneys[0]);
+      const tourneyBar = activeTourneys.length ? `
+        <div class="grid ${activeTourneys.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
+          ${activeTourneys.map(tn => {
+            const act = currentTourney === tn;
+            const fn = isInf ? `setInfTourney(${jsArg(tn)})` : `state.futTourney=${jsArg(tn)};render()`;
+            return `<button onclick="${fn}" class="px-2 py-2 rounded-xl text-xs font-extrabold text-center truncate transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
           }).join('')}
         </div>` : '';
       if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
