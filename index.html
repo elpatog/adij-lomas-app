@@ -64,8 +64,7 @@
     .app-main { flex: 1 1 auto; padding-bottom: 96px; }
     @keyframes adijFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     .adij-fade { animation: adijFadeIn 0.24s ease-out; }
-    .crest-contour-glow {
-      background: conic-gradient(from 0deg, transparent 0deg, rgba(242,208,78,0.95) 60deg, rgba(204,181,27,0.35) 120deg, transparent 180deg);
+    .crest-contour-mask {
       -webkit-mask-image: url('assets/adij-logo.webp');
       mask-image: url('assets/adij-logo.webp');
       -webkit-mask-size: contain;
@@ -75,6 +74,9 @@
       -webkit-mask-position: center;
       mask-position: center;
       filter: blur(5px);
+    }
+    .crest-contour-spin {
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(242,208,78,0.95) 60deg, rgba(204,181,27,0.35) 120deg, transparent 180deg);
     }
     @media (min-width: 520px) {
       .outer-wrap { padding: 16px 12px; }
@@ -1523,7 +1525,7 @@
       if (state.loading) {
         if (hdr) hdr.style.display = 'none';
         if (nav) nav.style.display = 'none';
-        main.innerHTML = `<div class="fixed inset-0 z-50 adij-header flex flex-col items-center justify-center p-6 text-center space-y-6"><div class="relative w-48 h-48 flex items-center justify-center"><div class="absolute inset-0 crest-contour-glow animate-spin"></div><img src="assets/adij-logo.webp" alt="ADIJ Lomas" class="adij-crest-wrap w-40 h-40 object-contain relative z-10" /></div><div class="space-y-2"><div class="text-4xl font-black tracking-wider text-white uppercase">ADIJ LOMAS</div><div class="text-base font-bold adij-gold-text animate-pulse">Cargando datos en vivo…</div></div></div>`;
+        main.innerHTML = `<div class="fixed inset-0 z-50 adij-header flex flex-col items-center justify-center p-6 text-center space-y-6"><div class="relative w-48 h-48 flex items-center justify-center"><div class="absolute inset-0 crest-contour-mask overflow-hidden"><div class="w-full h-full crest-contour-spin animate-spin"></div></div><img src="assets/adij-logo.webp" alt="ADIJ Lomas" class="adij-crest-wrap w-40 h-40 object-contain relative z-10" /></div><div class="space-y-2"><div class="text-4xl font-black tracking-wider text-white uppercase">ADIJ LOMAS</div><div class="text-base font-bold adij-gold-text animate-pulse">Cargando datos en vivo…</div></div></div>`;
         return;
       }
       if (hdr) hdr.style.display = '';
