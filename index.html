@@ -596,16 +596,23 @@
           };
         }));
         const infLigas = infActive.filter(t => t.tipo !== 'COPA');
+        DATA.infantil.byTourney = DATA.infantil.byTourney || {};
         await Promise.all(infLigas.map(async t => {
           const z = t.divisional;
-          const [genRows, catRows] = await Promise.all([
+          const [genRows, apCatRows] = await Promise.all([
             fetchSheetCSV(t.tablasSid, `sheet=GENERAL ${z}`).catch(() => []),
             fetchSheetCSV(t.tablasSid, `sheet=AP_CAT ${z}`).catch(() => [])
           ]);
-          DATA.infantil.zonas[z] = {
+          const catRows = apCatRows.length ? apCatRows : await fetchSheetCSV(t.tablasSid, `sheet=CL_CAT ${z}`).catch(() => []);
+          const zoneObj = {
             general: parseGeneral(genRows),
             categorias: parseCatTables(catRows)
           };
+          if (!DATA.infantil.byTourney[t.nombre]) DATA.infantil.byTourney[t.nombre] = {};
+          DATA.infantil.byTourney[t.nombre][z] = zoneObj;
+          if (!DATA.infantil.zonas[z] || !DATA.infantil.zonas[z].general.length) {
+            DATA.infantil.zonas[z] = zoneObj;
+          }
         }));
 
         // Load Infantil results (CLAUSURA 26 + all historical tabs S1..S34)
@@ -989,86 +996,48 @@
             </div>
           </div>
           ${(() => {
-            const stages = [
-              { id: 'cuartos', label: 'Cuartos', list: copaData?.cuartos || [] },
-              { id: 'semis', label: 'Semis', list: copaData?.semis || [] },
-              { id: 'finales', label: 'Finales', list: finales }
-            ].filter(s => s.list.length > 0);
-            if (!stages.length) return '';
-            if (!stages.some(s => s.id === state.copaStage)) state.copaStage = stages[stages.length - 1].id;
-            const activeStage = stages.find(s => s.id === state.copaStage) || stages[0];
-            return `
-              <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
-                <div class="px-4 py-2.5 flex items-center justify-between gap-2" style="background-color:#1f497d;color:#ffffff;">
-                  <span class="text-sm font-extrabold">Llaves · ${activeStage.label}</span>
-                  <div class="flex gap-1">
-                    ${stages.map(s => `<button onclick="setCopaStage('${s.id}')" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold transition ${s.id === activeStage.id ? 'bg-white text-[#1f497d]' : 'bg-white/15 text-white'}">${s.label}</button>`).join('')}
-                  </div>
-                </div>
-                <div class="divide-y bdr-main">
-                  ${activeStage.list.map(f => {
-                    const hasScore = f.sh !== '' || f.sa !== '';
-                    return `
-                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-1.5 flex-1 min-w-0">${crestHtml(f.h, 24)}<span class="text-xs font-bold truncate">${escapeHtml(f.h)}</span></div>
-                      <div class="flex flex-col items-center shrink-0">
-                        <span class="px-2 py-0.5 rounded-lg surf-inset border text-[11px] font-extrabold">${escapeHtml(formatCatLabel(f.cat))}</span>
-                        ${hasScore ? `<span class="text-xs font-extrabold adij-accent-text tabular-nums mt-0.5">${escapeHtml(f.sh)} - ${escapeHtml(f.sa)}</span>` : ''}
-                      </div>
-                      <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0"><span class="text-xs font-bold truncate text-right">${escapeHtml(f.a)}</span>${crestHtml(f.a, 24)}</div>
-                    </div>`;
-                  }).join('')}
-                </div>
-              </div>`;
-          })()}
-          ${(() => {
             const brackets = copaData?.brackets || {};
             const cats = Object.keys(brackets);
             if (!cats.length) return '';
             if (!cats.includes(state.copaCat)) state.copaCat = cats[0];
             const b = brackets[state.copaCat];
+            const matchBox = (t1, s1, t2, s2, isFinal) => `
+              <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-[148px] shrink-0 shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
+                <div class="px-2 py-1.5 flex items-center justify-between gap-1 border-b bdr-main">
+                  <div class="flex items-center gap-1 min-w-0">${crestHtml(t1, 16)}<span class="font-bold truncate">${escapeHtml(t1 || '-')}</span></div>
+                  ${s1 !== undefined && s1 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s1)}</span>` : ''}
+                </div>
+                <div class="px-2 py-1.5 flex items-center justify-between gap-1">
+                  <div class="flex items-center gap-1 min-w-0">${crestHtml(t2, 16)}<span class="font-bold truncate">${escapeHtml(t2 || '-')}</span></div>
+                  ${s2 !== undefined && s2 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s2)}</span>` : ''}
+                </div>
+              </div>`;
             const renderTier = (title, tier, headerBg, borderSt) => {
               if (!tier) return '';
+              const qf = tier.cuartos || [];
+              const sf = tier.semis || [];
+              const fn = tier.final || {};
               return `
                 <div class="surf-card border rounded-2xl overflow-hidden shadow-sm" style="${borderSt}">
                   <div class="px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white flex items-center justify-between" style="background:${headerBg};">
                     <span>${title}</span>
                     <span>Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
                   </div>
-                  <div class="p-3 space-y-3">
-                    ${tier.cuartos && tier.cuartos.length ? `
-                      <div>
-                        <div class="text-[10px] font-extrabold uppercase tracking-wider txt-muted mb-1.5">Cuartos de Final</div>
-                        <div class="grid grid-cols-1 gap-1.5">
-                          ${tier.cuartos.map(m => `
-                            <div class="surf-inset border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                              <div class="flex items-center gap-1.5 flex-1 min-w-0">${crestHtml(m.t1, 20)}<span class="text-xs font-bold truncate">${escapeHtml(m.t1 || '-')}</span></div>
-                              <div class="px-2 py-0.5 rounded-lg surf-card border text-[11px] font-extrabold adij-accent-text tabular-nums shrink-0">${(m.s1 !== '' || m.s2 !== '') ? `${escapeHtml(m.s1)} - ${escapeHtml(m.s2)}` : 'vs'}</div>
-                              <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0"><span class="text-xs font-bold truncate text-right">${escapeHtml(m.t2 || '-')}</span>${crestHtml(m.t2, 20)}</div>
-                            </div>`).join('')}
-                        </div>
-                      </div>` : ''}
-                    ${tier.semis && tier.semis.length ? `
-                      <div>
-                        <div class="text-[10px] font-extrabold uppercase tracking-wider txt-muted mb-1.5">Semifinales</div>
-                        <div class="grid grid-cols-1 gap-1.5">
-                          ${tier.semis.map(m => `
-                            <div class="surf-inset border rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                              <div class="flex items-center gap-1.5 flex-1 min-w-0">${crestHtml(m.t1, 20)}<span class="text-xs font-bold truncate">${escapeHtml(m.t1 || '-')}</span></div>
-                              <span class="text-[10px] font-extrabold txt-muted shrink-0">vs</span>
-                              <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0"><span class="text-xs font-bold truncate text-right">${escapeHtml(m.t2 || '-')}</span>${crestHtml(m.t2, 20)}</div>
-                            </div>`).join('')}
-                        </div>
-                      </div>` : ''}
-                    ${(tier.final && (tier.final.t1 || tier.final.t2)) ? `
-                      <div>
-                        <div class="text-[10px] font-extrabold uppercase tracking-wider txt-muted mb-1.5">Final</div>
-                        <div class="surf-inset border rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-                          <div class="flex items-center gap-1.5 flex-1 min-w-0">${crestHtml(tier.final.t1, 22)}<span class="text-xs font-extrabold truncate">${escapeHtml(tier.final.t1 || '-')}</span></div>
-                          <span class="text-[10px] font-extrabold adij-gold-text shrink-0">FINAL</span>
-                          <div class="flex items-center justify-end gap-1.5 flex-1 min-w-0"><span class="text-xs font-extrabold truncate text-right">${escapeHtml(tier.final.t2 || '-')}</span>${crestHtml(tier.final.t2, 22)}</div>
-                        </div>
-                      </div>` : ''}
+                  <div class="p-3 overflow-x-auto no-scrollbar">
+                    <div class="flex items-stretch gap-3 min-w-max">
+                      <div class="flex flex-col justify-between gap-2">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
+                        ${[0,1,2,3].map(i => qf[i] ? matchBox(qf[i].t1, qf[i].s1, qf[i].t2, qf[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                      </div>
+                      <div class="flex flex-col justify-around py-4">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
+                        ${[0,1].map(i => sf[i] ? matchBox(sf[i].t1, '', sf[i].t2, '', false) : matchBox('-', '', '-', '', false)).join('')}
+                      </div>
+                      <div class="flex flex-col justify-center py-4">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center mb-1">Final</div>
+                        ${matchBox(fn.t1 || '-', '', fn.t2 || '-', '', true)}
+                      </div>
+                    </div>
                   </div>
                 </div>`;
             };
@@ -1093,10 +1062,10 @@
       const infTourneys = [...new Set(TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid).map(t => t.nombre))];
       if (isInf && infTourneys.length && !infTourneys.includes(state.infTourney)) state.infTourney = infTourneys[0];
       const tourneyBar = (isInf && infTourneys.length > 1) ? `
-        <div class="flex flex-wrap gap-1.5">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           ${infTourneys.map(tn => {
             const act = state.infTourney === tn;
-            return `<button onclick="setInfTourney(${jsArg(tn)})" class="px-3 py-2 rounded-xl text-xs font-extrabold transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
+            return `<button onclick="setInfTourney(${jsArg(tn)})" class="px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
           }).join('')}
         </div>` : '';
       if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
@@ -1105,7 +1074,7 @@
       const zones = isInf ? ['A','B','C','D'] : Object.keys(DATA.futsal.grupos);
       let cats = [], rows = [];
       if (isInf) {
-        const zd = DATA.infantil.zonas[state.zone] || { general: [], categorias: {} };
+        const zd = (DATA.infantil.byTourney && DATA.infantil.byTourney[state.infTourney] && DATA.infantil.byTourney[state.infTourney][state.zone]) || DATA.infantil.zonas[state.zone] || { general: [], categorias: {} };
         cats = ['GENERAL', ...Object.keys(zd.categorias)];
         if (!cats.includes(state.cat)) state.cat = 'GENERAL';
         rows = state.cat === 'GENERAL' ? zd.general : (zd.categorias[state.cat] || []);
