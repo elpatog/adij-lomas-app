@@ -505,13 +505,11 @@
         const final = { t1: cell(idx + 4, 7), t2: cell(idx + 5, 7) };
         return (cuartos.length || semis.length || final.t1 || final.t2) ? { cuartos, semis, final } : null;
       };
-      const res = {};
-      for (let i = 0; i < rows.length; i++) {
-        const line = (rows[i] || []).join(' ').toUpperCase();
-        if (line.includes('COPA ORO') && !res.oro) res.oro = parseBlock(i);
-        else if (line.includes('COPA PLATA') && !res.plata) res.plata = parseBlock(i);
-        else if (line.includes('COPA BRONCE') && !res.bronce) res.bronce = parseBlock(i);
-      }
+      const res = {
+        oro: parseBlock(0),
+        plata: parseBlock(23),
+        bronce: parseBlock(39)
+      };
       return (res.oro || res.plata || res.bronce) ? res : null;
     }
 
@@ -968,92 +966,87 @@
 
     function renderCopaView(name, copaData) {
       const premios = copaData?.premios || [];
-      const finales = copaData?.finales || [];
+      const brackets = copaData?.brackets || {};
+      const cats = [...new Set([...premios.map(p => String(p.cat)), ...Object.keys(brackets)])];
+      if (cats.length && !cats.includes(state.copaCat)) state.copaCat = cats[0];
+      const catPremio = premios.find(p => String(p.cat) === String(state.copaCat));
+      const b = brackets[state.copaCat];
+      const matchBox = (t1, s1, t2, s2, isFinal) => `
+        <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-[148px] shrink-0 shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
+          <div class="px-2 py-1.5 flex items-center justify-between gap-1 border-b bdr-main">
+            <div class="flex items-center gap-1 min-w-0">${crestHtml(t1, 16)}<span class="font-bold truncate">${escapeHtml(t1 || '-')}</span></div>
+            ${s1 !== undefined && s1 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s1)}</span>` : ''}
+          </div>
+          <div class="px-2 py-1.5 flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1 min-w-0">${crestHtml(t2, 16)}<span class="font-bold truncate">${escapeHtml(t2 || '-')}</span></div>
+            ${s2 !== undefined && s2 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s2)}</span>` : ''}
+          </div>
+        </div>`;
+      const renderTier = (title, tier, headerBg, borderSt) => {
+        if (!tier) return '';
+        const qf = tier.cuartos || [];
+        const sf = tier.semis || [];
+        const fn = tier.final || {};
+        return `
+          <div class="surf-card border rounded-2xl overflow-hidden shadow-sm" style="${borderSt}">
+            <div class="px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white flex items-center justify-between" style="background:${headerBg};">
+              <span>${title}</span>
+              <span>Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+            </div>
+            <div class="p-3 overflow-x-auto no-scrollbar">
+              <div class="flex items-stretch gap-3 min-w-max">
+                <div class="flex flex-col justify-between gap-2">
+                  <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
+                  ${[0,1,2,3].map(i => qf[i] ? matchBox(qf[i].t1, qf[i].s1, qf[i].t2, qf[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                </div>
+                <div class="flex flex-col justify-around py-4">
+                  <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
+                  ${[0,1].map(i => sf[i] ? matchBox(sf[i].t1, '', sf[i].t2, '', false) : matchBox('-', '', '-', '', false)).join('')}
+                </div>
+                <div class="flex flex-col justify-center py-4">
+                  <div class="text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center mb-1">Final</div>
+                  ${matchBox(fn.t1 || '-', '', fn.t2 || '-', '', true)}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      };
       return `
-        <div class="space-y-4">
+        <div class="space-y-3">
+          ${cats.length ? `
+            <div class="surf-card border rounded-2xl p-3 shadow-sm space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider txt-muted">Categoría</div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${cats.map(c => `<button onclick="setCopaCat('${c}')" class="py-1.5 rounded-xl text-xs font-extrabold border transition ${c === state.copaCat ? 'adij-primary-bg text-white border-transparent shadow-sm' : 'surf-inset txt-main'}">${escapeHtml(formatCatLabel(c))}</button>`).join('')}
+              </div>
+            </div>` : ''}
           <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
             <div class="px-4 py-3 flex items-center justify-between" style="background-color:#001b49;color:#ffffff;">
               <span class="text-sm font-extrabold">${escapeHtml(name)} · Campeones</span>
-              <span class="text-xs font-bold adij-gold-text">Oro · Plata · Bronce</span>
+              <span class="text-xs font-bold adij-gold-text">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
             </div>
-            <div class="divide-y bdr-main">
-              ${premios.length ? premios.map(p => `
-                <div class="p-3.5 space-y-2">
-                  <div class="text-xs font-extrabold uppercase tracking-wider adij-accent-text">Categoría ${escapeHtml(formatCatLabel(p.cat))}</div>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    ${[
-                      ['Oro', p.oro, 'medal-1', 'background:rgba(242,208,78,0.14);border-color:rgba(201,154,18,0.45);'],
-                      ['Plata', p.plata, 'medal-2', 'background:rgba(148,163,184,0.14);border-color:rgba(148,163,184,0.45);'],
-                      ['Bronce', p.bronce, 'medal-3', 'background:rgba(226,155,100,0.15);border-color:rgba(168,90,39,0.45);']
-                    ].map(([lbl, club, cls, st]) => `
-                      <div class="rounded-xl border p-2.5 text-center space-y-1.5" style="${st}">
-                        <span class="${cls} inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm">${lbl}</span>
-                        <div class="flex justify-center py-0.5">${club ? crestHtml(club, 40) : ''}</div>
-                        <div class="text-[11.5px] font-extrabold txt-main leading-tight line-clamp-2">${escapeHtml(club || '-')}</div>
-                      </div>`).join('')}
-                  </div>
-                </div>`).join('') : '<div class="p-5 text-center text-sm txt-muted">Sin premios cargados todavía.</div>'}
+            <div class="p-3.5">
+              ${catPremio ? `
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${[
+                    ['Oro', catPremio.oro, 'medal-1', 'background:rgba(242,208,78,0.14);border-color:rgba(201,154,18,0.45);'],
+                    ['Plata', catPremio.plata, 'medal-2', 'background:rgba(148,163,184,0.14);border-color:rgba(148,163,184,0.45);'],
+                    ['Bronce', catPremio.bronce, 'medal-3', 'background:rgba(226,155,100,0.15);border-color:rgba(168,90,39,0.45);']
+                  ].map(([lbl, club, cls, st]) => `
+                    <div class="rounded-xl border p-2.5 text-center space-y-1.5" style="${st}">
+                      <span class="${cls} inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm">${lbl}</span>
+                      <div class="flex justify-center py-0.5">${club ? crestHtml(club, 40) : ''}</div>
+                      <div class="text-[11.5px] font-extrabold txt-main leading-tight line-clamp-2">${escapeHtml(club || '-')}</div>
+                    </div>`).join('')}
+                </div>` : '<div class="py-3 text-center text-sm txt-muted">Sin premios cargados para esta categoría.</div>'}
             </div>
           </div>
-          ${(() => {
-            const brackets = copaData?.brackets || {};
-            const cats = Object.keys(brackets);
-            if (!cats.length) return '';
-            if (!cats.includes(state.copaCat)) state.copaCat = cats[0];
-            const b = brackets[state.copaCat];
-            const matchBox = (t1, s1, t2, s2, isFinal) => `
-              <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-[148px] shrink-0 shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
-                <div class="px-2 py-1.5 flex items-center justify-between gap-1 border-b bdr-main">
-                  <div class="flex items-center gap-1 min-w-0">${crestHtml(t1, 16)}<span class="font-bold truncate">${escapeHtml(t1 || '-')}</span></div>
-                  ${s1 !== undefined && s1 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s1)}</span>` : ''}
-                </div>
-                <div class="px-2 py-1.5 flex items-center justify-between gap-1">
-                  <div class="flex items-center gap-1 min-w-0">${crestHtml(t2, 16)}<span class="font-bold truncate">${escapeHtml(t2 || '-')}</span></div>
-                  ${s2 !== undefined && s2 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s2)}</span>` : ''}
-                </div>
-              </div>`;
-            const renderTier = (title, tier, headerBg, borderSt) => {
-              if (!tier) return '';
-              const qf = tier.cuartos || [];
-              const sf = tier.semis || [];
-              const fn = tier.final || {};
-              return `
-                <div class="surf-card border rounded-2xl overflow-hidden shadow-sm" style="${borderSt}">
-                  <div class="px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white flex items-center justify-between" style="background:${headerBg};">
-                    <span>${title}</span>
-                    <span>Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
-                  </div>
-                  <div class="p-3 overflow-x-auto no-scrollbar">
-                    <div class="flex items-stretch gap-3 min-w-max">
-                      <div class="flex flex-col justify-between gap-2">
-                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
-                        ${[0,1,2,3].map(i => qf[i] ? matchBox(qf[i].t1, qf[i].s1, qf[i].t2, qf[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
-                      </div>
-                      <div class="flex flex-col justify-around py-4">
-                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
-                        ${[0,1].map(i => sf[i] ? matchBox(sf[i].t1, '', sf[i].t2, '', false) : matchBox('-', '', '-', '', false)).join('')}
-                      </div>
-                      <div class="flex flex-col justify-center py-4">
-                        <div class="text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center mb-1">Final</div>
-                        ${matchBox(fn.t1 || '-', '', fn.t2 || '-', '', true)}
-                      </div>
-                    </div>
-                  </div>
-                </div>`;
-            };
-            return `
-              <div class="space-y-3">
-                <div class="surf-card border rounded-2xl p-3 shadow-sm space-y-2">
-                  <div class="text-xs font-extrabold uppercase tracking-wider txt-muted">Llaves por Categoría</div>
-                  <div class="grid grid-cols-4 gap-1.5">
-                    ${cats.map(c => `<button onclick="setCopaCat('${c}')" class="py-1.5 rounded-xl text-xs font-extrabold border transition ${c === state.copaCat ? 'adij-primary-bg text-white border-transparent shadow-sm' : 'surf-inset txt-main'}">${escapeHtml(formatCatLabel(c))}</button>`).join('')}
-                  </div>
-                </div>
-                ${renderTier('Copa Oro', b?.oro, 'linear-gradient(135deg,#b4860b,#d9a520)', 'border-color:rgba(201,154,18,0.45);')}
-                ${renderTier('Copa Plata', b?.plata, 'linear-gradient(135deg,#64748b,#94a3b8)', 'border-color:rgba(148,163,184,0.45);')}
-                ${renderTier('Copa Bronce', b?.bronce, 'linear-gradient(135deg,#9a4e1c,#c26d35)', 'border-color:rgba(168,90,39,0.45);')}
-              </div>`;
-          })()}
+          ${b ? `
+            <div class="space-y-3">
+              ${renderTier('Copa Oro', b.oro, 'linear-gradient(135deg,#b4860b,#d9a520)', 'border-color:rgba(201,154,18,0.45);')}
+              ${renderTier('Copa Plata', b.plata, 'linear-gradient(135deg,#64748b,#94a3b8)', 'border-color:rgba(148,163,184,0.45);')}
+              ${renderTier('Copa Bronce', b.bronce, 'linear-gradient(135deg,#9a4e1c,#c26d35)', 'border-color:rgba(168,90,39,0.45);')}
+            </div>` : ''}
         </div>`;
     }
 
@@ -1062,14 +1055,14 @@
       const infTourneys = [...new Set(TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid).map(t => t.nombre))];
       if (isInf && infTourneys.length && !infTourneys.includes(state.infTourney)) state.infTourney = infTourneys[0];
       const tourneyBar = (isInf && infTourneys.length > 1) ? `
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div class="grid grid-cols-2 gap-1.5">
           ${infTourneys.map(tn => {
             const act = state.infTourney === tn;
-            return `<button onclick="setInfTourney(${jsArg(tn)})" class="px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
+            return `<button onclick="setInfTourney(${jsArg(tn)})" class="px-2 py-2 rounded-xl text-xs font-extrabold text-center truncate transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
           }).join('')}
         </div>` : '';
       if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
-        return `<div class="space-y-3"><h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Torneos</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}</div>`;
+        return `<h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Torneos</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}`;
       }
       const zones = isInf ? ['A','B','C','D'] : Object.keys(DATA.futsal.grupos);
       let cats = [], rows = [];
