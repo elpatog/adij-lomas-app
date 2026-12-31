@@ -509,7 +509,11 @@
       for (let i = 0; i < rows.length; i++) {
         const line = (rows[i] || []).join(' ').toUpperCase();
         const findStart = () => {
-          const d = [1, 2, 3].find(off => cell(i + off, 2) || cell(i + off, 12));
+          const d = [1, 2, 3].find(off => {
+            const v2 = cell(i + off, 2).toUpperCase();
+            const v12 = cell(i + off, 12).toUpperCase();
+            return (v2 && v2 !== 'CUARTOS') || (v12 && v12 !== 'CUARTOS');
+          });
           return d ? (i + d - 1) : i;
         };
         if (line.includes('COPA ORO') && !res.oro) res.oro = parseBlock(findStart());
@@ -978,13 +982,13 @@
       const catPremio = premios.find(p => String(p.cat) === String(state.copaCat));
       const b = brackets[state.copaCat];
       const matchBox = (t1, s1, t2, s2, isFinal) => `
-        <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-[148px] shrink-0 shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
-          <div class="px-2 py-1.5 flex items-center justify-between gap-1 border-b bdr-main">
-            <div class="flex items-center gap-1 min-w-0">${crestHtml(t1, 16)}<span class="font-bold truncate">${escapeHtml(t1 || '-')}</span></div>
+        <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-[185px] shrink-0 shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
+          <div class="px-2 py-1.5 flex items-center justify-between gap-1.5 border-b bdr-main">
+            <div class="flex items-center gap-1.5 min-w-0">${crestHtml(t1, 16)}<span class="font-bold truncate">${escapeHtml(t1 || '-')}</span></div>
             ${s1 !== undefined && s1 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s1)}</span>` : ''}
           </div>
-          <div class="px-2 py-1.5 flex items-center justify-between gap-1">
-            <div class="flex items-center gap-1 min-w-0">${crestHtml(t2, 16)}<span class="font-bold truncate">${escapeHtml(t2 || '-')}</span></div>
+          <div class="px-2 py-1.5 flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">${crestHtml(t2, 16)}<span class="font-bold truncate">${escapeHtml(t2 || '-')}</span></div>
             ${s2 !== undefined && s2 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s2)}</span>` : ''}
           </div>
         </div>`;
@@ -997,14 +1001,14 @@
           <div class="surf-card border rounded-2xl overflow-hidden shadow-sm" style="${borderSt}">
             <div class="px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white flex items-center justify-between" style="background:${headerBg};">
               <span>${title}</span>
-              <span>Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+              <span class="text-[10px] font-bold opacity-90">Cat. ${escapeHtml(formatCatLabel(state.copaCat))} · Deslizá →</span>
             </div>
             <div class="p-3 overflow-x-auto no-scrollbar">
               <div class="min-w-max space-y-1.5">
                 <div class="flex items-center gap-3">
-                  <div class="w-[148px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
-                  <div class="w-[148px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
-                  <div class="w-[148px] text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center">Final</div>
+                  <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
+                  <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
+                  <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center">Final</div>
                 </div>
                 <div class="flex items-stretch gap-3">
                   <div class="flex flex-col justify-between gap-2">
