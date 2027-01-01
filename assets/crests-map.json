@@ -102,8 +102,8 @@
   "SOCIEDAD LAS HERAS": "assets/crests/soc-las-heras.webp",
   "SOCIAL LAS HERAS": "assets/crests/soc-las-heras.webp",
   "ARGENTINO BLANCO": "assets/crests/argentino-az.webp",
-  "JUVENTUD FIORITO": null,
-  "BANFIELD BLANCO": null,
+  "JUVENTUD FIORITO": "assets/crests/juventud-f.webp",
+  "BANFIELD BLANCO": "assets/crests/banfield-bla.webp",
   "BANFIELD NARANJA": "assets/crests/banfield-nar.webp",
-  "JUVENTUD CERRITO": null
+  "JUVENTUD CERRITO": "assets/crests/juventud-c.webp"
 }
