@@ -643,9 +643,13 @@
         const infResSid = infActive.find(t => t.resSid)?.resSid;
         if (infResSid) {
           const tabNames = ['CLAUSURA 26', ...Array.from({ length: 34 }, (_, i) => `S${34 - i}`)];
-          const allCsvs = await Promise.all(
-            tabNames.map(tn => fetchSheetCSV(infResSid, `sheet=${encodeURIComponent(tn)}`).catch(() => []))
-          );
+          const allCsvs = [];
+          for (let i = 0; i < tabNames.length; i += 8) {
+            const batch = await Promise.all(
+              tabNames.slice(i, i + 8).map(tn => fetchSheetCSV(infResSid, `sheet=${encodeURIComponent(tn)}`).catch(() => []))
+            );
+            allCsvs.push(...batch);
+          }
           const seenSig = new Set();
           for (const rRows of allCsvs) {
             if (!rRows.length) continue;
