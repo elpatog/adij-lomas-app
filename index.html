@@ -789,15 +789,16 @@
     }
     function buildClubTheme(r, g, b) {
       const [h, s, v] = rgbToHsv(r, g, b);
-      let mv = Math.min(v, 0.78), ms = Math.max(Math.min(s, 0.92), 0.38), mainRgb = hsvToRgb(h, ms, mv);
+      const isNeutral = s < 0.08;
+      let mv = Math.min(v, 0.78), ms = isNeutral ? 0 : Math.max(Math.min(s, 0.92), 0.38), mainRgb = hsvToRgb(h, ms, mv);
       while (relLum(...mainRgb) > 0.26 && mv > 0.22) { mv -= 0.04; mainRgb = hsvToRgb(h, ms, mv); }
-      const darkRgb = hsvToRgb(h, Math.min(ms + 0.08, 0.95), Math.max(mv * 0.56, 0.16));
-      const stripRgb = hsvToRgb(h, Math.max(s, 0.60), Math.max(Math.min(v, 0.94), 0.72));
+      const darkRgb = hsvToRgb(h, isNeutral ? 0 : Math.min(ms + 0.08, 0.95), Math.max(mv * 0.56, 0.16));
+      const stripRgb = hsvToRgb(h, isNeutral ? 0 : Math.max(s, 0.60), Math.max(Math.min(v, 0.94), 0.72));
       let btnV = mv, btnRgb = mainRgb;
       while (relLum(...btnRgb) > 0.22 && btnV > 0.20) { btnV -= 0.04; btnRgb = hsvToRgb(h, ms, btnV); }
-      let tlV = Math.min(v, 0.68), tlRgb = hsvToRgb(h, Math.min(Math.max(s, 0.58), 0.95), tlV);
-      while (relLum(...tlRgb) > 0.20 && tlV > 0.24) { tlV -= 0.04; tlRgb = hsvToRgb(h, Math.min(Math.max(s, 0.58), 0.95), tlV); }
-      let tdS = Math.min(Math.max(s, 0.45), 0.76), tdRgb = hsvToRgb(h, tdS, Math.max(v, 0.88));
+      let tlV = Math.min(v, 0.68), tlRgb = hsvToRgb(h, isNeutral ? 0 : Math.min(Math.max(s, 0.58), 0.95), tlV);
+      while (relLum(...tlRgb) > 0.20 && tlV > 0.24) { tlV -= 0.04; tlRgb = hsvToRgb(h, isNeutral ? 0 : Math.min(Math.max(s, 0.58), 0.95), tlV); }
+      let tdS = isNeutral ? 0 : Math.min(Math.max(s, 0.45), 0.76), tdRgb = hsvToRgb(h, tdS, Math.max(v, 0.88));
       while (relLum(...tdRgb) < 0.38 && tdS > 0.22) { tdS -= 0.06; tdRgb = hsvToRgb(h, tdS, 0.94); }
       return {
         main: rgbToHex(...mainRgb), dark: rgbToHex(...darkRgb), strip: rgbToHex(...stripRgb),
