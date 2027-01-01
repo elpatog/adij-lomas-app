@@ -1416,9 +1416,16 @@
       const blocks = league === 'infantil'
         ? (HIST_IDX.infantil[zone] || [])
         : [...(HIST_IDX.futsal[zone === 'A2' ? 'G2' : 'G1'] || []), ...(HIST_IDX.futsal.INT || [])].sort((a, b) => fechaNum(b.title) - fechaNum(a.title));
+      const isClausura = league === 'infantil' && /CLAUSURA/i.test(state.infTourney || '');
+      const isApertura = league === 'infantil' && /APERTURA/i.test(state.infTourney || '');
+      const maxF = blocks.reduce((mx, b) => Math.max(mx, fechaNum(b.title)), 0);
+      const splitF = Math.ceil(maxF / 2);
       for (const b of blocks) {
+        const f = fechaNum(b.title);
+        if (isClausura && splitF > 0 && f > 0 && f <= splitF) continue;
+        if (isApertura && splitF > 0 && f > splitF) continue;
         const m = b.matches.find(x => x.h === clubName || x.a === clubName);
-        if (m) out.push({ title: b.title, fecha: fechaNum(b.title), cats: b.cats, m });
+        if (m) out.push({ title: b.title, fecha: f, cats: b.cats, m });
       }
       return out;
     }
@@ -1436,7 +1443,7 @@
       if (!slice.length) return `<div class="surf-card border rounded-2xl p-4 text-sm txt-muted text-center">Sin partidos registrados para este club.</div>`;
       let html = slice.map((item, i) => `
         <div class="space-y-1">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider adij-accent-text px-1">${escapeHtml(item.fecha)}</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider adij-accent-text px-1">Fecha ${escapeHtml(item.fecha)}</div>
           ${renderMatchCard(`ch_${item.fecha}_${i}`, item.m, item.cats)}
         </div>`).join('');
       if (filtered.length > limit) {
@@ -1451,13 +1458,15 @@
       let body = '';
       if (league === 'infantil') {
         const zd = (DATA.infantil.byTourney && DATA.infantil.byTourney[state.infTourney] && DATA.infantil.byTourney[state.infTourney][zone]) || DATA.infantil.zonas[zone] || { general: [], categorias: {} };
-        const gIdx = zd.general.findIndex(r => r[0] === name);
+        const useCat = state.cat && state.cat !== 'GENERAL' && zd.categorias[state.cat];
+        const targetList = useCat ? zd.categorias[state.cat] : zd.general;
+        const gIdx = targetList.findIndex(r => r[0] === name);
         if (gIdx >= 0) {
-          const r = zd.general[gIdx];
+          const r = targetList[gIdx];
           body += `
             <div class="rounded-2xl surf-card border club-ring p-4 shadow-sm">
               <div class="flex items-center justify-between mb-3">
-                <span class="font-bold text-sm">Tabla General</span>
+                <span class="font-bold text-sm">${useCat ? `Categoría ${escapeHtml(state.cat)}` : 'Tabla General'}</span>
                 <span class="px-3 py-1 rounded-full club-badge-primary text-sm font-bold tabular-nums">${gIdx + 1}° · ${r[8]} pts</span>
               </div>
               <div class="grid grid-cols-5 gap-1.5 text-center">
@@ -1469,13 +1478,15 @@
               </div>
             </div>`;
         }
-        const catRows = [];
-        for (const c of Object.keys(zd.categorias)) {
-          const ci = zd.categorias[c].findIndex(r => r[0] === name);
-          if (ci >= 0) catRows.push({ c, pos: ci + 1, pts: zd.categorias[c][ci][8] });
-        }
-        if (catRows.length) {
-          body += `<div class="space-y-2"><div class="text-xs font-bold uppercase tracking-wider txt-muted px-0.5">Posición por categoría</div><div class="grid grid-cols-4 gap-2">${catRows.map(x => `<button onclick="go('standings', {league:'infantil', zone:'${zone}', cat:'${x.c}'})" class="rounded-2xl border surf-card club-ring px-2 py-2.5 text-center shadow-sm"><div class="text-xs font-semibold txt-muted">${x.c}</div><div class="text-lg font-extrabold adij-accent-text leading-tight mt-0.5 tabular-nums">${x.pos}°</div><div class="text-xs font-semibold txt-main tabular-nums">${x.pts} pts</div></button>`).join('')}</div></div>`;
+        if (!useCat) {
+          const catRows = [];
+          for (const c of Object.keys(zd.categorias)) {
+            const ci = zd.categorias[c].findIndex(r => r[0] === name);
+            if (ci >= 0) catRows.push({ c, pos: ci + 1, pts: zd.categorias[c][ci][8] });
+          }
+          if (catRows.length) {
+            body += `<div class="space-y-2"><div class="text-xs font-bold uppercase tracking-wider txt-muted px-0.5">Posición por categoría</div><div class="grid grid-cols-4 gap-2">${catRows.map(x => `<button onclick="go('standings', {league:'infantil', zone:'${zone}', cat:'${x.c}'})" class="rounded-2xl border surf-card club-ring px-2 py-2.5 text-center shadow-sm"><div class="text-xs font-semibold txt-muted">${x.c}</div><div class="text-lg font-extrabold adij-accent-text leading-tight mt-0.5 tabular-nums">${x.pos}°</div><div class="text-xs font-semibold txt-main tabular-nums">${x.pts} pts</div></button>`).join('')}</div></div>`;
+          }
         }
       } else {
         const gd = DATA.futsal.grupos[zone] || { GENERAL: [] };
