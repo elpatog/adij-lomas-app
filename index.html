@@ -1445,19 +1445,26 @@
       let html = slice.map((item, i) => {
         let cardHtml = '';
         if (isCatView) {
-          const ci = (item.cats || []).findIndex(c => String(c).trim() === String(state.cat).trim());
-          const pair = (ci >= 0 && item.m.s && item.m.s[ci]) ? item.m.s[ci] : ['-', '-'];
-          const gh = parseInt(pair[0], 10), ga = parseInt(pair[1], 10);
-          const hWin = !isNaN(gh) && !isNaN(ga) && gh > ga, aWin = !isNaN(gh) && !isNaN(ga) && ga > gh;
-          cardHtml = `
-            <div class="surf-card border rounded-2xl px-3 py-3 flex items-center justify-between gap-2 text-center shadow-sm">
-              <div class="flex flex-col items-center justify-center gap-1.5 flex-1 min-w-0">${crestHtml(item.m.h, 36)}<span class="text-xs leading-tight text-center ${hWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(item.m.h)}</span></div>
-              <div class="flex flex-col items-center shrink-0 px-1">
-                <div class="text-[9.5px] font-extrabold uppercase tracking-wide txt-muted mb-0.5 whitespace-nowrap">Cat. ${escapeHtml(state.cat)}</div>
-                <div class="px-3 py-1 rounded-xl surf-inset border text-base font-extrabold tabular-nums"><span class="${hWin?'adij-accent-text':''}">${escapeHtml(pair[0]||'-')}</span> - <span class="${aWin?'adij-accent-text':''}">${escapeHtml(pair[1]||'-')}</span></div>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-1.5 flex-1 min-w-0">${crestHtml(item.m.a, 36)}<span class="text-xs leading-tight text-center ${aWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(item.m.a)}</span></div>
-            </div>`;
+          const hBye = !item.m.h || item.m.h === 'LIBRE' || item.m.h === '-';
+          const aBye = !item.m.a || item.m.a === 'LIBRE' || item.m.a === '-';
+          if (hBye || aBye) {
+            const c = hBye ? item.m.a : item.m.h;
+            cardHtml = `<div class="surf-card border rounded-2xl px-3.5 py-3 flex items-center justify-between shadow-sm"><div class="flex items-center gap-2">${crestHtml(c, 28)}<span class="text-xs font-bold">${escapeHtml(c)}</span></div><span class="text-xs font-bold px-2.5 py-0.5 rounded-full surf-inset border txt-muted">LIBRE</span></div>`;
+          } else {
+            const ci = (item.cats || []).findIndex(c => formatCatLabel(c) === formatCatLabel(state.cat));
+            const pair = (ci >= 0 && item.m.s && item.m.s[ci]) ? item.m.s[ci] : ['-', '-'];
+            const gh = parseInt(pair[0], 10), ga = parseInt(pair[1], 10);
+            const hWin = !isNaN(gh) && !isNaN(ga) && gh > ga, aWin = !isNaN(gh) && !isNaN(ga) && ga > gh;
+            cardHtml = `
+              <div class="surf-card border rounded-2xl px-3 py-3 flex items-center justify-between gap-2 text-center shadow-sm">
+                <div class="flex flex-col items-center justify-center gap-1.5 flex-1 min-w-0">${crestHtml(item.m.h, 36)}<span class="text-xs leading-tight text-center ${hWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(item.m.h)}</span></div>
+                <div class="flex flex-col items-center shrink-0 px-1">
+                  <div class="text-[9.5px] font-extrabold uppercase tracking-wide txt-muted mb-0.5 whitespace-nowrap">Cat. ${escapeHtml(formatCatLabel(state.cat))}</div>
+                  <div class="px-3 py-1 rounded-xl surf-inset border text-base font-extrabold tabular-nums"><span class="${hWin?'adij-accent-text':''}">${escapeHtml(pair[0]||'-')}</span> - <span class="${aWin?'adij-accent-text':''}">${escapeHtml(pair[1]||'-')}</span></div>
+                </div>
+                <div class="flex flex-col items-center justify-center gap-1.5 flex-1 min-w-0">${crestHtml(item.m.a, 36)}<span class="text-xs leading-tight text-center ${aWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(item.m.a)}</span></div>
+              </div>`;
+          }
         } else {
           cardHtml = renderMatchCard(`ch_${item.fecha}_${i}`, item.m, item.cats);
         }
@@ -1478,6 +1485,10 @@
       const theme = getClubTheme(name);
       let body = '';
       if (league === 'infantil') {
+        const infLigas = [...new Set(TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tipo !== 'COPA' && t.tablasSid).map(t => t.nombre))];
+        if (infLigas.length > 1) {
+          body += `<div class="grid grid-cols-2 gap-1.5">${infLigas.map(tn => `<button onclick="setInfTourney(${jsArg(tn)})" class="px-2 py-2 rounded-xl text-xs font-extrabold text-center truncate transition ${state.infTourney === tn ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`).join('')}</div>`;
+        }
         const zd = (DATA.infantil.byTourney && DATA.infantil.byTourney[state.infTourney] && DATA.infantil.byTourney[state.infTourney][zone]) || DATA.infantil.zonas[zone] || { general: [], categorias: {} };
         const useCat = state.cat && state.cat !== 'GENERAL' && zd.categorias[state.cat];
         const targetList = useCat ? zd.categorias[state.cat] : zd.general;
@@ -1487,7 +1498,7 @@
           body += `
             <div class="rounded-2xl surf-card border club-ring p-4 shadow-sm">
               <div class="flex items-center justify-between mb-3">
-                <span class="font-bold text-sm">${useCat ? `Categoría ${escapeHtml(state.cat)}` : 'Tabla General'}</span>
+                <span class="font-extrabold text-base uppercase tracking-wide">${useCat ? `Categoría ${escapeHtml(formatCatLabel(state.cat))}` : 'Tabla General'}</span>
                 <span class="px-3 py-1 rounded-full club-badge-primary text-sm font-bold tabular-nums">${gIdx + 1}° · ${r[8]} pts</span>
               </div>
               <div class="grid grid-cols-5 gap-1.5 text-center">
