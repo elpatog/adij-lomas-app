@@ -38,9 +38,9 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    .adij-btn-primary { background-color: #024182; color: #ffffff; border: 1px solid #024182; }
-    .adij-btn-primary:hover { background-color: #013366; }
-    .adij-chip-active { background-color: #024182; color: #ffffff; border: 1px solid #024182; box-shadow: 0 2px 6px rgba(2,65,130,0.28); }
+    .adij-btn-primary { background-color: #0063b1; color: #ffffff; border: 1px solid #0063b1; }
+    .adij-btn-primary:hover { background-color: #005194; }
+    .adij-chip-active { background-color: #0063b1; color: #ffffff; border: 1px solid #0063b1; box-shadow: 0 2px 6px rgba(0,99,177,0.3); }
     .adij-switch-active { background-color: #024182; color: #ffffff; box-shadow: 0 2px 8px rgba(2,65,130,0.28); }
     .adij-accent-text { color: #024182; }
     @media (prefers-color-scheme: dark) { .adij-accent-text { color: #7bb4f5; } }
@@ -61,7 +61,7 @@
       flex-direction: column;
       position: relative;
     }
-    .app-main { flex: 1 1 auto; padding-bottom: 96px; }
+    .app-main { flex: 1 1 auto; padding-bottom: 80px; }
     @keyframes adijFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
     .adij-fade { animation: adijFadeIn 0.24s ease-out; }
     .crest-contour-mask {
@@ -169,7 +169,7 @@
         </button>
       </header>
 
-      <main id="main-content" class="app-main px-3.5 pt-4 pb-28 space-y-3 overflow-x-hidden relative z-10"></main>
+      <main id="main-content" class="app-main px-3.5 pt-4 pb-20 space-y-3 overflow-x-hidden relative z-10"></main>
 
       <nav class="adij-bottom-nav px-1 pt-1.5">
         <div class="grid grid-cols-6 gap-0.5">
@@ -924,7 +924,10 @@
 
           <div class="surf-card border rounded-2xl p-4 space-y-3 shadow-sm" style="border-left:4px solid #1f497d;">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-base font-extrabold txt-main uppercase tracking-wide leading-tight">FÚTBOL INFANTIL</div>
+              <div>
+                <div class="text-base font-extrabold txt-main uppercase tracking-wide leading-tight">FÚTBOL INFANTIL</div>
+                <div class="text-xs font-semibold adij-accent-text mt-0.5">Historial de Campeonatos</div>
+              </div>
               <button onclick="go('standings', {league:'infantil', zone:'A', cat:'GENERAL'})" class="px-3 py-1.5 rounded-xl adij-btn-primary text-xs font-bold shrink-0">Entrar →</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -943,7 +946,10 @@
 
           <div class="surf-card border rounded-2xl p-4 space-y-3 shadow-sm" style="border-left:4px solid #002657;">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-base font-extrabold txt-main uppercase tracking-wide leading-tight">FUTSAL</div>
+              <div>
+                <div class="text-base font-extrabold txt-main uppercase tracking-wide leading-tight">FUTSAL</div>
+                <div class="text-xs font-semibold adij-accent-text mt-0.5">${escapeHtml(futActiveNames)}</div>
+              </div>
               <button onclick="go('standings', {league:'futsal', zone:'1', cat:'GENERAL'})" class="px-3 py-1.5 rounded-xl adij-btn-primary text-xs font-bold shrink-0">Entrar →</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -1518,6 +1524,7 @@
         </div>`;
     }
 
+    let lastRenderedPage = null;
     function render() {
       const main = document.getElementById('main-content');
       const hdr = document.querySelector('header');
@@ -1525,14 +1532,17 @@
       if (state.loading) {
         if (hdr) hdr.style.display = 'none';
         if (nav) nav.style.display = 'none';
-        main.innerHTML = `<div class="fixed inset-0 z-50 adij-header flex flex-col items-center justify-center p-6 text-center space-y-6"><div class="relative w-52 h-52 flex items-center justify-center"><div class="absolute inset-0 crest-contour-mask overflow-hidden"><div class="w-full h-full crest-contour-spin animate-spin"></div></div><img src="assets/adij-logo.webp" alt="ADIJ Lomas" class="adij-crest-wrap w-48 h-48 object-contain relative z-10" /></div><div class="space-y-2"><div class="text-4xl font-black tracking-wider text-white uppercase">ADIJ LOMAS</div><div class="text-base font-bold adij-gold-text animate-pulse">Cargando datos en vivo…</div></div></div>`;
+        main.innerHTML = `<div class="fixed inset-0 z-50 adij-header flex flex-col items-center justify-center p-6 text-center space-y-6"><div class="relative w-[200px] h-[200px] flex items-center justify-center"><div class="absolute inset-0 crest-contour-mask overflow-hidden"><div class="w-full h-full crest-contour-spin animate-spin"></div></div><img src="assets/adij-logo.webp" alt="ADIJ Lomas" class="adij-crest-wrap w-48 h-48 object-contain relative z-10" /></div><div class="space-y-2"><div class="text-4xl font-black tracking-wider text-white uppercase">ADIJ LOMAS</div><div class="text-base font-bold adij-gold-text animate-pulse">Cargando datos en vivo…</div></div></div>`;
         return;
       }
       if (hdr) hdr.style.display = '';
       if (nav) nav.style.display = '';
-      main.classList.remove('adij-fade');
-      void main.offsetWidth;
-      main.classList.add('adij-fade');
+      if (lastRenderedPage !== state.page) {
+        main.classList.remove('adij-fade');
+        void main.offsetWidth;
+        main.classList.add('adij-fade');
+        lastRenderedPage = state.page;
+      }
       if (state.error) {
         main.innerHTML = `<div class="surf-card border rounded-2xl p-6 text-center space-y-3 shadow-sm"><div class="text-sm font-bold">${escapeHtml(state.error)}</div><button onclick="location.reload()" class="px-4 py-2 rounded-xl adij-btn-primary text-xs font-bold">Reintentar</button></div>`;
         return;
