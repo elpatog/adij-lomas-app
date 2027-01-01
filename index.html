@@ -1441,11 +1441,32 @@
       const limit = (q || state.clubHistoryShowAll) ? filtered.length : 8;
       const slice = filtered.slice(0, limit);
       if (!slice.length) return `<div class="surf-card border rounded-2xl p-4 text-sm txt-muted text-center">Sin partidos registrados para este club.</div>`;
-      let html = slice.map((item, i) => `
+      const isCatView = league === 'infantil' && state.cat && state.cat !== 'GENERAL';
+      let html = slice.map((item, i) => {
+        let cardHtml = '';
+        if (isCatView) {
+          const ci = (item.cats || []).findIndex(c => String(c).trim() === String(state.cat).trim());
+          const pair = (ci >= 0 && item.m.s && item.m.s[ci]) ? item.m.s[ci] : ['-', '-'];
+          const gh = parseInt(pair[0], 10), ga = parseInt(pair[1], 10);
+          const hWin = !isNaN(gh) && !isNaN(ga) && gh > ga, aWin = !isNaN(gh) && !isNaN(ga) && ga > gh;
+          cardHtml = `
+            <div class="surf-card border rounded-2xl px-3 py-3 flex items-center justify-between gap-2 text-center shadow-sm">
+              <div class="flex flex-col items-center justify-center gap-1.5 flex-1 min-w-0">${crestHtml(item.m.h, 36)}<span class="text-xs leading-tight text-center ${hWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(item.m.h)}</span></div>
+              <div class="flex flex-col items-center shrink-0 px-1">
+                <div class="text-[9.5px] font-extrabold uppercase tracking-wide txt-muted mb-0.5 whitespace-nowrap">Cat. ${escapeHtml(state.cat)}</div>
+                <div class="px-3 py-1 rounded-xl surf-inset border text-base font-extrabold tabular-nums"><span class="${hWin?'adij-accent-text':''}">${escapeHtml(pair[0]||'-')}</span> - <span class="${aWin?'adij-accent-text':''}">${escapeHtml(pair[1]||'-')}</span></div>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1.5 flex-1 min-w-0">${crestHtml(item.m.a, 36)}<span class="text-xs leading-tight text-center ${aWin?'font-extrabold txt-main':'font-semibold txt-muted'}">${escapeHtml(item.m.a)}</span></div>
+            </div>`;
+        } else {
+          cardHtml = renderMatchCard(`ch_${item.fecha}_${i}`, item.m, item.cats);
+        }
+        return `
         <div class="space-y-1">
           <div class="text-[11px] font-extrabold uppercase tracking-wider adij-accent-text px-1">Fecha ${escapeHtml(item.fecha)}</div>
-          ${renderMatchCard(`ch_${item.fecha}_${i}`, item.m, item.cats)}
-        </div>`).join('');
+          ${cardHtml}
+        </div>`;
+      }).join('');
       if (filtered.length > limit) {
         html += `<button onclick="showAllClubHistory()" class="w-full py-3 rounded-2xl surf-card border text-sm font-bold adij-accent-text shadow-sm">Ver las ${filtered.length} fechas ▼</button>`;
       }
