@@ -1434,7 +1434,11 @@
       const limit = (q || state.clubHistoryShowAll) ? filtered.length : 8;
       const slice = filtered.slice(0, limit);
       if (!slice.length) return `<div class="surf-card border rounded-2xl p-4 text-sm txt-muted text-center">Sin partidos registrados para este club.</div>`;
-      let html = slice.map((item, i) => renderMatchCard(`ch_${item.fecha}_${i}`, item.m, item.cats)).join('');
+      let html = slice.map((item, i) => `
+        <div class="space-y-1">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider adij-accent-text px-1">${escapeHtml(item.fecha)}</div>
+          ${renderMatchCard(`ch_${item.fecha}_${i}`, item.m, item.cats)}
+        </div>`).join('');
       if (filtered.length > limit) {
         html += `<button onclick="showAllClubHistory()" class="w-full py-3 rounded-2xl surf-card border text-sm font-bold adij-accent-text shadow-sm">Ver las ${filtered.length} fechas ▼</button>`;
       }
@@ -1446,7 +1450,7 @@
       const theme = getClubTheme(name);
       let body = '';
       if (league === 'infantil') {
-        const zd = DATA.infantil.zonas[zone] || { general: [], categorias: {} };
+        const zd = (DATA.infantil.byTourney && DATA.infantil.byTourney[state.infTourney] && DATA.infantil.byTourney[state.infTourney][zone]) || DATA.infantil.zonas[zone] || { general: [], categorias: {} };
         const gIdx = zd.general.findIndex(r => r[0] === name);
         if (gIdx >= 0) {
           const r = zd.general[gIdx];
