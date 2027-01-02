@@ -1578,10 +1578,24 @@
     }
 
     let lastRenderedPage = null;
+    const isPreviewMode = (() => {
+      try {
+        const sp = new URLSearchParams(location.search);
+        if (sp.get('preview') === '1') { localStorage.setItem('adij_preview', '1'); return true; }
+        if (sp.get('preview') === '0') { localStorage.removeItem('adij_preview'); return false; }
+        return localStorage.getItem('adij_preview') === '1';
+      } catch { return false; }
+    })();
     function render() {
       const main = document.getElementById('main-content');
       const hdr = document.querySelector('header');
       const nav = document.querySelector('.adij-bottom-nav');
+      if (!isPreviewMode) {
+        if (hdr) hdr.style.display = 'none';
+        if (nav) nav.style.display = 'none';
+        main.innerHTML = `<div class="fixed inset-0 z-50 adij-header flex flex-col items-center justify-center p-6 text-center space-y-6"><div class="relative w-[200px] h-[200px] flex items-center justify-center"><div class="absolute inset-0 crest-contour-mask overflow-hidden"><div class="w-full h-full crest-contour-spin animate-spin"></div></div><img src="assets/adij-logo.webp" alt="ADIJ Lomas" class="adij-crest-wrap w-48 h-48 object-contain relative z-10" /></div><div class="space-y-2"><div class="text-4xl font-black tracking-wider text-white uppercase">ADIJ LOMAS</div><div class="text-base font-bold adij-gold-text">Sitio en actualización · Próximamente</div></div></div>`;
+        return;
+      }
       if (state.loading) {
         if (hdr) hdr.style.display = 'none';
         if (nav) nav.style.display = 'none';
