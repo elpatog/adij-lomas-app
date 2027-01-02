@@ -102,9 +102,25 @@
       .adij-bottom-nav { padding-left: max(0.5rem, calc((100% - 960px) / 2)) !important; padding-right: max(0.5rem, calc((100% - 960px) / 2)) !important; }
     }
     .bracket-scroll { scroll-snap-type: x mandatory; scroll-padding-left: 12px; }
-    .bracket-col { width: calc((100% - 12px) / 2); min-width: 158px; flex-shrink: 0; scroll-snap-align: start; }
-    @media (min-width: 600px) { .bracket-col { width: calc((100% - 24px) / 3); } }
-    @media (min-width: 820px) { .bracket-col { width: calc((100% - 36px) / 4); } }
+    .bracket-col { width: calc((100% - 24px) / 2); min-width: 158px; flex-shrink: 0; scroll-snap-align: start; }
+    @media (min-width: 600px) { .bracket-col { width: calc((100% - 48px) / 3); } }
+    @media (min-width: 820px) { .bracket-col { width: calc((100% - 72px) / 4); } }
+    .bracket-pair { position: relative; display: flex; flex-direction: column; flex: 1; }
+    .bracket-slot { display: flex; align-items: center; flex: 1; padding: 3px 0; }
+    .bracket-pair::before {
+      content: ''; position: absolute; right: -12px; top: 25%; bottom: 25%; width: 12px;
+      border-top: 1.5px solid rgba(148,163,184,0.45);
+      border-right: 1.5px solid rgba(148,163,184,0.45);
+      border-bottom: 1.5px solid rgba(148,163,184,0.45);
+      border-radius: 0 8px 8px 0;
+      pointer-events: none;
+    }
+    .bracket-pair::after {
+      content: ''; position: absolute; right: -24px; top: 50%; width: 12px; height: 1.5px;
+      background: rgba(148,163,184,0.45);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
 
     .adij-header {
       background-color: #001b49;
@@ -1266,37 +1282,39 @@
                 <span class="text-[10px] font-bold opacity-90">Cat. ${escapeHtml(formatCatLabel(state.copaCat))} · Deslizá →</span>
               </div>
               <div class="p-3 overflow-x-auto no-scrollbar bracket-scroll">
-                <div class="flex items-stretch gap-3 w-full pr-3">
-                  <div class="bracket-col flex flex-col gap-2">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">16avos</div>
-                    <div class="flex flex-col justify-between gap-2 flex-1">
-                      ${Array.from({length: 16}, (_, i) => sb.dieciseis[i] ? superBox(sb.dieciseis[i].t1, sb.dieciseis[i].s1, sb.dieciseis[i].t2, sb.dieciseis[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
-                    </div>
-                  </div>
-                  <div class="bracket-col flex flex-col gap-2">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">8avos</div>
-                    <div class="flex flex-col justify-around flex-1">
-                      ${Array.from({length: 8}, (_, i) => sb.octavos[i] ? superBox(sb.octavos[i].t1, sb.octavos[i].s1, sb.octavos[i].t2, sb.octavos[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
-                    </div>
-                  </div>
-                  <div class="bracket-col flex flex-col gap-2">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Cuartos</div>
-                    <div class="flex flex-col justify-around flex-1">
-                      ${Array.from({length: 4}, (_, i) => sb.cuartos[i] ? superBox(sb.cuartos[i].t1, sb.cuartos[i].s1, sb.cuartos[i].t2, sb.cuartos[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
-                    </div>
-                  </div>
-                  <div class="bracket-col flex flex-col gap-2">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Semis</div>
-                    <div class="flex flex-col justify-around flex-1">
-                      ${Array.from({length: 2}, (_, i) => sb.semis[i] ? superBox(sb.semis[i].t1, sb.semis[i].s1, sb.semis[i].t2, sb.semis[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
-                    </div>
-                  </div>
-                  <div class="bracket-col flex flex-col gap-2">
-                    <div class="text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center pb-0.5">Final</div>
-                    <div class="flex flex-col justify-center flex-1">
-                      ${superBox(sb.final?.t1 || '-', sb.final?.s1 || '', sb.final?.t2 || '-', sb.final?.s2 || '', true)}
-                    </div>
-                  </div>
+                <div class="flex items-stretch gap-6 w-full">
+                  ${(() => {
+                    const renderPairs = (arr, count) => Array.from({length: count / 2}, (_, p) => {
+                      const m1 = arr[p * 2], m2 = arr[p * 2 + 1];
+                      const b1 = m1 ? superBox(m1.t1, m1.s1, m1.t2, m1.s2, false) : superBox('-', '', '-', '', false);
+                      const b2 = m2 ? superBox(m2.t1, m2.s1, m2.t2, m2.s2, false) : superBox('-', '', '-', '', false);
+                      return `<div class="bracket-pair"><div class="bracket-slot">${b1}</div><div class="bracket-slot">${b2}</div></div>`;
+                    }).join('');
+                    return `
+                      <div class="bracket-col flex flex-col gap-2">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">16avos</div>
+                        <div class="flex flex-col flex-1">${renderPairs(sb.dieciseis, 16)}</div>
+                      </div>
+                      <div class="bracket-col flex flex-col gap-2">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">8avos</div>
+                        <div class="flex flex-col flex-1">${renderPairs(sb.octavos, 8)}</div>
+                      </div>
+                      <div class="bracket-col flex flex-col gap-2">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Cuartos</div>
+                        <div class="flex flex-col flex-1">${renderPairs(sb.cuartos, 4)}</div>
+                      </div>
+                      <div class="bracket-col flex flex-col gap-2">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Semis</div>
+                        <div class="flex flex-col flex-1">${renderPairs(sb.semis, 2)}</div>
+                      </div>
+                      <div class="bracket-col flex flex-col gap-2">
+                        <div class="text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center pb-0.5">Final</div>
+                        <div class="flex flex-col justify-center flex-1">
+                          ${superBox(sb.final?.t1 || '-', sb.final?.s1 || '', sb.final?.t2 || '-', sb.final?.s2 || '', true)}
+                        </div>
+                      </div>
+                      <div class="w-1 shrink-0" aria-hidden="true"></div>`;
+                  })()}
                 </div>
               </div>
             </div>
