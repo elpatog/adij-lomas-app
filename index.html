@@ -614,7 +614,8 @@
         for (const r of cfgRows) {
           if (r[0] && r[1]) CONFIG[r[0].trim()] = r[1].trim();
         }
-        document.getElementById('hdr-season').textContent = `Temporada ${CONFIG.TEMPORADA || '2026'}`;
+        const hdrSeasonEl = document.getElementById('hdr-season');
+        if (hdrSeasonEl) hdrSeasonEl.textContent = `Temporada ${CONFIG.TEMPORADA || '2026'}`;
 
         TORNEOS = torRows.slice(1).filter(r => r[0] && r[1]).map(r => ({
           rama: r[0].toUpperCase(),
