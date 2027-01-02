@@ -104,7 +104,7 @@
     .bracket-scroll { scroll-snap-type: x mandatory; scroll-padding-left: 12px; }
     .bracket-col { width: calc((100% - 24px) / 2); min-width: 158px; flex-shrink: 0; scroll-snap-align: start; }
     @media (min-width: 600px) { .bracket-col { width: calc((100% - 48px) / 3); } }
-    @media (min-width: 820px) { .bracket-col { width: calc((100% - 72px) / 4); } }
+    @media (min-width: 820px) { .bracket-col { width: calc((100% - 72px) / 4); } .bracket-col-3 { width: calc((100% - 48px) / 3); } }
     .bracket-pair { position: relative; display: flex; flex-direction: column; flex: 1; }
     .bracket-slot { display: flex; align-items: center; flex: 1; padding: 3px 0; }
     .bracket-pair::before {
@@ -1194,7 +1194,7 @@
       const catPremio = premios.find(p => String(p.cat) === String(state.copaCat));
       const b = brackets[state.copaCat];
       const matchBox = (t1, s1, t2, s2, isFinal) => `
-        <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-[185px] shrink-0 shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
+        <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-full shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
           <div class="px-2 py-1.5 flex items-center justify-between gap-1.5 border-b bdr-main">
             <div class="flex items-center gap-1.5 min-w-0">${crestHtml(t1, 16)}<span class="font-bold truncate">${escapeHtml(t1 || '-')}</span></div>
             ${s1 !== undefined && s1 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s1)}</span>` : ''}
@@ -1209,30 +1209,35 @@
         const qf = tier.cuartos || [];
         const sf = tier.semis || [];
         const fn = tier.final || {};
+        const renderPairs = (arr, count) => Array.from({length: count / 2}, (_, p) => {
+          const m1 = arr[p * 2], m2 = arr[p * 2 + 1];
+          const b1 = m1 ? matchBox(m1.t1, m1.s1, m1.t2, m1.s2, false) : matchBox('-', '', '-', '', false);
+          const b2 = m2 ? matchBox(m2.t1, m2.s1, m2.t2, m2.s2, false) : matchBox('-', '', '-', '', false);
+          return `<div class="bracket-pair"><div class="bracket-slot">${b1}</div><div class="bracket-slot">${b2}</div></div>`;
+        }).join('');
         return `
           <div class="surf-card border rounded-2xl overflow-hidden shadow-sm" style="${borderSt}">
             <div class="px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white flex items-center justify-between" style="background:${headerBg};">
               <span>${title}</span>
               <span class="text-[10px] font-bold opacity-90">Cat. ${escapeHtml(formatCatLabel(state.copaCat))} · Deslizá →</span>
             </div>
-            <div class="p-3 overflow-x-auto no-scrollbar">
-              <div class="min-w-max space-y-1.5">
-                <div class="flex items-center gap-3">
-                  <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
-                  <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
-                  <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center">Final</div>
+            <div class="p-3 overflow-x-auto no-scrollbar bracket-scroll">
+              <div class="flex items-stretch gap-6 w-full">
+                <div class="bracket-col bracket-col-3 flex flex-col gap-2">
+                  <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Cuartos</div>
+                  <div class="flex flex-col flex-1">${renderPairs(qf, 4)}</div>
                 </div>
-                <div class="flex items-stretch gap-3">
-                  <div class="flex flex-col justify-between gap-2">
-                    ${[0,1,2,3].map(i => qf[i] ? matchBox(qf[i].t1, qf[i].s1, qf[i].t2, qf[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
-                  </div>
-                  <div class="flex flex-col justify-around">
-                    ${[0,1].map(i => sf[i] ? matchBox(sf[i].t1, sf[i].s1, sf[i].t2, sf[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
-                  </div>
-                  <div class="flex flex-col justify-center">
+                <div class="bracket-col bracket-col-3 flex flex-col gap-2">
+                  <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Semis</div>
+                  <div class="flex flex-col flex-1">${renderPairs(sf, 2)}</div>
+                </div>
+                <div class="bracket-col bracket-col-3 flex flex-col gap-2">
+                  <div class="text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center pb-0.5">Final</div>
+                  <div class="flex flex-col justify-center flex-1">
                     ${matchBox(fn.t1 || '-', '', fn.t2 || '-', '', true)}
                   </div>
                 </div>
+                <div class="w-1 shrink-0" aria-hidden="true"></div>
               </div>
             </div>
           </div>`;
@@ -1266,8 +1271,8 @@
               </div>` : ''}
             <div class="rounded-2xl overflow-hidden shadow-md border ${ct ? 'club-hero' : 'adij-header border-[#ccb51b]/60'}" style="${champStyle}">
               <div class="px-4 py-2.5 flex items-center justify-between border-b border-white/15 bg-black/20">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-white/95">${escapeHtml(name)}</span>
-                <span class="text-xs font-extrabold adij-gold-text uppercase">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+                <span class="text-base font-extrabold uppercase tracking-wider text-white/95">${escapeHtml(name)}</span>
+                <span class="text-sm font-extrabold adij-gold-text uppercase">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
               </div>
               <div class="px-4 py-6 flex flex-col items-center justify-center text-center space-y-3">
                 <span class="px-4 py-1 rounded-full bg-[#ccb51b] text-[#001b49] text-sm font-black uppercase tracking-widest shadow">★ CAMPEÓN ★</span>
@@ -1331,8 +1336,8 @@
             </div>` : ''}
           <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
             <div class="px-4 py-3 flex items-center justify-between" style="background-color:#001b49;color:#ffffff;">
-              <span class="text-sm font-extrabold">${escapeHtml(name)} · Campeones</span>
-              <span class="text-xs font-bold adij-gold-text">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+              <span class="text-base font-extrabold uppercase tracking-wide">${escapeHtml(name)} · Campeones</span>
+              <span class="text-sm font-bold adij-gold-text">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
             </div>
             <div class="p-3.5">
               ${catPremio ? `
