@@ -100,6 +100,10 @@
       .app-main { padding-left: max(1rem, calc((100% - 960px) / 2)) !important; padding-right: max(1rem, calc((100% - 960px) / 2)) !important; }
       .adij-bottom-nav { padding-left: max(0.5rem, calc((100% - 960px) / 2)) !important; padding-right: max(0.5rem, calc((100% - 960px) / 2)) !important; }
     }
+    .bracket-scroll { scroll-snap-type: x mandatory; scroll-padding-left: 12px; }
+    .bracket-col { width: calc((100% - 12px) / 2); min-width: 158px; flex-shrink: 0; scroll-snap-align: start; }
+    @media (min-width: 600px) { .bracket-col { width: calc((100% - 24px) / 3); } }
+    @media (min-width: 820px) { .bracket-col { width: calc((100% - 36px) / 4); } }
 
     .adij-header {
       background-color: #001b49;
@@ -630,9 +634,13 @@
           const pA = prev[i], pB = prev[i + 1];
           const candsA = pA ? [pA.t1, pA.t2].filter(Boolean) : [];
           const candsB = pB ? [pB.t1, pB.t2].filter(Boolean) : [];
-          const idx = list.findIndex((m, mi) => !used.has(mi) &&
+          let idx = list.findIndex((m, mi) => !used.has(mi) &&
             ((candsA.some(c => sameTeam(m.t1, c)) && candsB.some(c => sameTeam(m.t2, c))) ||
              (candsA.some(c => sameTeam(m.t2, c)) && candsB.some(c => sameTeam(m.t1, c)))));
+          if (idx < 0 && (candsA.length || candsB.length)) {
+            const allCands = [...candsA, ...candsB];
+            idx = list.findIndex((m, mi) => !used.has(mi) && allCands.some(c => sameTeam(m.t1, c) || sameTeam(m.t2, c)));
+          }
           if (idx >= 0) { used.add(idx); ordered.push(list[idx]); }
           else ordered.push(null);
         }
@@ -1205,6 +1213,21 @@
       if (copaData?.isSuper) {
         const sb = brackets[state.copaCat] || { dieciseis: [], octavos: [], cuartos: [], semis: [], final: {} };
         const champ = sb.final?.winner || '';
+        const ct = champ ? getClubTheme(champ) : null;
+        const champStyle = ct
+          ? `--club-main:${ct.main};--club-dark:${ct.dark};--club-strip:${ct.strip};border-color:${ct.strip};`
+          : '';
+        const superBox = (t1, s1, t2, s2, isFinal) => `
+          <div class="surf-inset border rounded-xl overflow-hidden text-[11px] w-full shadow-xs ${isFinal ? 'ring-1 ring-amber-400/50' : ''}">
+            <div class="px-2 py-1.5 flex items-center justify-between gap-1.5 border-b bdr-main">
+              <div class="flex items-center gap-1.5 min-w-0">${crestHtml(t1, 16)}<span class="font-bold truncate">${escapeHtml(t1 || '-')}</span></div>
+              ${s1 !== undefined && s1 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s1)}</span>` : ''}
+            </div>
+            <div class="px-2 py-1.5 flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">${crestHtml(t2, 16)}<span class="font-bold truncate">${escapeHtml(t2 || '-')}</span></div>
+              ${s2 !== undefined && s2 !== '' ? `<span class="font-extrabold adij-accent-text tabular-nums shrink-0">${escapeHtml(s2)}</span>` : ''}
+            </div>
+          </div>`;
         return `
           <div class="space-y-3">
             ${cats.length ? `
@@ -1214,13 +1237,16 @@
                   ${cats.map(c => `<button onclick="setCopaCat('${c}')" class="py-1.5 rounded-xl text-xs font-extrabold border transition ${c === state.copaCat ? 'adij-chip-active border-transparent shadow-sm' : 'surf-inset txt-main'}">${escapeHtml(formatCatLabel(c))}</button>`).join('')}
                 </div>
               </div>` : ''}
-            <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
-              <div class="px-4 py-3 flex items-center justify-between" style="background-color:#001b49;color:#ffffff;">
-                <span class="text-sm font-extrabold">${escapeHtml(name)} · Campeón</span>
-                <span class="text-xs font-bold adij-gold-text">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+            <div class="rounded-2xl overflow-hidden shadow-md border ${ct ? 'club-hero' : 'adij-header border-[#ccb51b]/60'}" style="${champStyle}">
+              <div class="px-4 py-2.5 flex items-center justify-between border-b border-white/15 bg-black/20">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-white/95">${escapeHtml(name)}</span>
+                <span class="text-xs font-extrabold adij-gold-text uppercase">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
               </div>
-              <div class="p-4 flex flex-col items-center justify-center text-center space-y-2">
-                ${champ ? `${crestHtml(champ, 56)}<div class="text-sm font-extrabold txt-main">${escapeHtml(champ)}</div>` : `<div class="text-xs font-bold txt-muted">Campeón por definir · Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</div>`}
+              <div class="px-4 py-6 flex flex-col items-center justify-center text-center space-y-3">
+                <span class="px-4 py-1 rounded-full bg-[#ccb51b] text-[#001b49] text-sm font-black uppercase tracking-widest shadow">★ CAMPEÓN ★</span>
+                ${champ
+                  ? `${crestHtml(champ, 76)}<div class="text-2xl font-black uppercase tracking-wide text-white leading-tight drop-shadow">${escapeHtml(champ)}</div>`
+                  : `<div class="text-sm font-bold text-white/80 py-2">Campeón por definir · Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</div>`}
               </div>
             </div>
             <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
@@ -1228,30 +1254,36 @@
                 <span>Llave Completa</span>
                 <span class="text-[10px] font-bold opacity-90">Cat. ${escapeHtml(formatCatLabel(state.copaCat))} · Deslizá →</span>
               </div>
-              <div class="p-3 overflow-x-auto no-scrollbar">
-                <div class="min-w-max space-y-1.5">
-                  <div class="flex items-center gap-3">
-                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">16avos</div>
-                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">8avos</div>
-                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
-                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
-                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center">Final</div>
+              <div class="p-3 overflow-x-auto no-scrollbar bracket-scroll">
+                <div class="flex items-stretch gap-3 w-full">
+                  <div class="bracket-col flex flex-col gap-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">16avos</div>
+                    <div class="flex flex-col justify-between gap-2 flex-1">
+                      ${Array.from({length: 16}, (_, i) => sb.dieciseis[i] ? superBox(sb.dieciseis[i].t1, sb.dieciseis[i].s1, sb.dieciseis[i].t2, sb.dieciseis[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
+                    </div>
                   </div>
-                  <div class="flex items-stretch gap-3">
-                    <div class="flex flex-col justify-between gap-2">
-                      ${Array.from({length: 16}, (_, i) => sb.dieciseis[i] ? matchBox(sb.dieciseis[i].t1, sb.dieciseis[i].s1, sb.dieciseis[i].t2, sb.dieciseis[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                  <div class="bracket-col flex flex-col gap-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">8avos</div>
+                    <div class="flex flex-col justify-around flex-1">
+                      ${Array.from({length: 8}, (_, i) => sb.octavos[i] ? superBox(sb.octavos[i].t1, sb.octavos[i].s1, sb.octavos[i].t2, sb.octavos[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
                     </div>
-                    <div class="flex flex-col justify-around">
-                      ${Array.from({length: 8}, (_, i) => sb.octavos[i] ? matchBox(sb.octavos[i].t1, sb.octavos[i].s1, sb.octavos[i].t2, sb.octavos[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                  </div>
+                  <div class="bracket-col flex flex-col gap-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Cuartos</div>
+                    <div class="flex flex-col justify-around flex-1">
+                      ${Array.from({length: 4}, (_, i) => sb.cuartos[i] ? superBox(sb.cuartos[i].t1, sb.cuartos[i].s1, sb.cuartos[i].t2, sb.cuartos[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
                     </div>
-                    <div class="flex flex-col justify-around">
-                      ${Array.from({length: 4}, (_, i) => sb.cuartos[i] ? matchBox(sb.cuartos[i].t1, sb.cuartos[i].s1, sb.cuartos[i].t2, sb.cuartos[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                  </div>
+                  <div class="bracket-col flex flex-col gap-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">Semis</div>
+                    <div class="flex flex-col justify-around flex-1">
+                      ${Array.from({length: 2}, (_, i) => sb.semis[i] ? superBox(sb.semis[i].t1, sb.semis[i].s1, sb.semis[i].t2, sb.semis[i].s2, false) : superBox('-', '', '-', '', false)).join('')}
                     </div>
-                    <div class="flex flex-col justify-around">
-                      ${Array.from({length: 2}, (_, i) => sb.semis[i] ? matchBox(sb.semis[i].t1, sb.semis[i].s1, sb.semis[i].t2, sb.semis[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
-                    </div>
-                    <div class="flex flex-col justify-center">
-                      ${matchBox(sb.final?.t1 || '-', sb.final?.s1 || '', sb.final?.t2 || '-', sb.final?.s2 || '', true)}
+                  </div>
+                  <div class="bracket-col flex flex-col gap-2">
+                    <div class="text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center pb-0.5">Final</div>
+                    <div class="flex flex-col justify-center flex-1">
+                      ${superBox(sb.final?.t1 || '-', sb.final?.s1 || '', sb.final?.t2 || '-', sb.final?.s2 || '', true)}
                     </div>
                   </div>
                 </div>
