@@ -552,6 +552,26 @@
       return (res.oro || res.plata || res.bronce) ? res : null;
     }
 
+    function parseSupercopaBrackets(rows) {
+      const clean = (v) => {
+        const s = String(v || '').trim();
+        return /^#(VALUE|REF|N\/A|NAME|DIV\/0)!?$/i.test(s) ? '' : s;
+      };
+      const cell = (r, c) => clean(rows[r] && rows[r][c]);
+      const dieciseis = [];
+      for (let i = 0; i < rows.length; i++) {
+        const t1L = cell(i, 2), vsL = cell(i, 4).toUpperCase(), t2L = cell(i, 6);
+        if (t1L && t2L && vsL === 'VS') {
+          dieciseis.push({ t1: t1L, s1: cell(i, 1), t2: t2L, s2: cell(i, 7), hora: cell(i, 9) });
+        }
+        const t1R = cell(i, 12), vsR = cell(i, 14).toUpperCase(), t2R = cell(i, 16);
+        if (t1R && t2R && vsR === 'VS') {
+          dieciseis.push({ t1: t1R, s1: cell(i, 11), t2: t2R, s2: cell(i, 17), hora: cell(i, 9) });
+        }
+      }
+      return dieciseis.length ? { dieciseis, octavos: [], cuartos: [], semis: [], final: {} } : null;
+    }
+
     function fechaNum(title) {
       const m = String(title || '').match(/FECHA\s+(\d+)/i);
       return m ? parseInt(m[1], 10) : 0;
@@ -611,21 +631,23 @@
         const infActive = TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo && t.tablasSid);
         const infCopas = infActive.filter(t => t.tipo === 'COPA');
         await Promise.all(infCopas.map(async t => {
-          const bracketCats = ['13', '14', '15', '16', '17', '18', '19', '20'];
+          const isSuper = /SUPERCOPA/i.test(t.nombre);
+          const bracketCats = isSuper ? ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020'] : ['13', '14', '15', '16', '17', '18', '19', '20'];
           const [premRows, qfRows, sfRows, finRows, ...catBracketRows] = await Promise.all([
             fetchSheetCSV(t.tablasSid, 'sheet=PREMIOS').catch(() => []),
-            fetchSheetCSV(t.tablasSid, 'sheet=4TOO').catch(() => []),
-            fetchSheetCSV(t.tablasSid, 'sheet=SEMI ORO').catch(() => []),
-            fetchSheetCSV(t.tablasSid, 'sheet=FINAL').catch(() => []),
+            isSuper ? Promise.resolve([]) : fetchSheetCSV(t.tablasSid, 'sheet=4TOO').catch(() => []),
+            isSuper ? Promise.resolve([]) : fetchSheetCSV(t.tablasSid, 'sheet=SEMI ORO').catch(() => []),
+            isSuper ? Promise.resolve([]) : fetchSheetCSV(t.tablasSid, 'sheet=FINAL').catch(() => []),
             ...bracketCats.map(c => fetchSheetCSV(t.tablasSid, `sheet=${c}`).catch(() => []))
           ]);
           const brackets = {};
           bracketCats.forEach((c, idx) => {
-            const parsed = parseCopaBrackets(catBracketRows[idx]);
+            const parsed = isSuper ? parseSupercopaBrackets(catBracketRows[idx]) : parseCopaBrackets(catBracketRows[idx]);
             if (parsed) brackets[c] = parsed;
           });
           DATA.infantil.copas[t.nombre] = {
-            premios: parseCopaPremios(premRows),
+            isSuper,
+            premios: isSuper ? [] : parseCopaPremios(premRows),
             cuartos: parseCopaMatches(qfRows),
             semis: parseCopaMatches(sfRows),
             finales: parseCopaMatches(finRows),
@@ -1063,6 +1085,63 @@
             </div>
           </div>`;
       };
+      if (copaData?.isSuper) {
+        const sb = brackets[state.copaCat] || { dieciseis: [], octavos: [], cuartos: [], semis: [], final: {} };
+        const champ = sb.final?.winner || '';
+        return `
+          <div class="space-y-3">
+            ${cats.length ? `
+              <div class="surf-card border rounded-2xl p-3 shadow-sm space-y-2">
+                <div class="text-xs font-extrabold uppercase tracking-wider txt-muted">Categoría</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${cats.map(c => `<button onclick="setCopaCat('${c}')" class="py-1.5 rounded-xl text-xs font-extrabold border transition ${c === state.copaCat ? 'adij-chip-active border-transparent shadow-sm' : 'surf-inset txt-main'}">${escapeHtml(formatCatLabel(c))}</button>`).join('')}
+                </div>
+              </div>` : ''}
+            <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+              <div class="px-4 py-3 flex items-center justify-between" style="background-color:#001b49;color:#ffffff;">
+                <span class="text-sm font-extrabold">${escapeHtml(name)} · Campeón</span>
+                <span class="text-xs font-bold adij-gold-text">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+              </div>
+              <div class="p-4 flex flex-col items-center justify-center text-center space-y-2">
+                ${champ ? `${crestHtml(champ, 56)}<div class="text-sm font-extrabold txt-main">${escapeHtml(champ)}</div>` : `<div class="text-xs font-bold txt-muted">Campeón por definir · Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</div>`}
+              </div>
+            </div>
+            <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+              <div class="px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white flex items-center justify-between" style="background:linear-gradient(135deg,#001b49,#0063b1);">
+                <span>Llave Completa</span>
+                <span class="text-[10px] font-bold opacity-90">Cat. ${escapeHtml(formatCatLabel(state.copaCat))} · Deslizá →</span>
+              </div>
+              <div class="p-3 overflow-x-auto no-scrollbar">
+                <div class="min-w-max space-y-1.5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">16avos</div>
+                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">8avos</div>
+                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Cuartos</div>
+                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center">Semis</div>
+                    <div class="w-[185px] text-[9px] font-extrabold uppercase tracking-wider adij-gold-text text-center">Final</div>
+                  </div>
+                  <div class="flex items-stretch gap-3">
+                    <div class="flex flex-col justify-between gap-2">
+                      ${Array.from({length: 16}, (_, i) => sb.dieciseis[i] ? matchBox(sb.dieciseis[i].t1, sb.dieciseis[i].s1, sb.dieciseis[i].t2, sb.dieciseis[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                    </div>
+                    <div class="flex flex-col justify-around">
+                      ${Array.from({length: 8}, (_, i) => sb.octavos[i] ? matchBox(sb.octavos[i].t1, sb.octavos[i].s1, sb.octavos[i].t2, sb.octavos[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                    </div>
+                    <div class="flex flex-col justify-around">
+                      ${Array.from({length: 4}, (_, i) => sb.cuartos[i] ? matchBox(sb.cuartos[i].t1, sb.cuartos[i].s1, sb.cuartos[i].t2, sb.cuartos[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                    </div>
+                    <div class="flex flex-col justify-around">
+                      ${Array.from({length: 2}, (_, i) => sb.semis[i] ? matchBox(sb.semis[i].t1, sb.semis[i].s1, sb.semis[i].t2, sb.semis[i].s2, false) : matchBox('-', '', '-', '', false)).join('')}
+                    </div>
+                    <div class="flex flex-col justify-center">
+                      ${matchBox(sb.final?.t1 || '-', sb.final?.s1 || '', sb.final?.t2 || '-', sb.final?.s2 || '', true)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
       return `
         <div class="space-y-3">
           ${cats.length ? `
