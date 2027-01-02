@@ -595,6 +595,83 @@
       return { dieciseis, octavos, cuartos, semis, final };
     }
 
+    function parseSupercopaPhaseMatches(rows, fixedCat) {
+      const clean = (v) => {
+        const s = String(v || '').trim();
+        return /^#(VALUE|REF|N\/A|NAME|DIV\/0)!?$/i.test(s) ? '' : s;
+      };
+      const out = [];
+      for (const r of rows) {
+        for (const base of [0, 10, 20]) {
+          const t1 = clean(r[base + 2]), mid = clean(r[base + 4]), t2 = clean(r[base + 6]);
+          if (!t1 || !t2) continue;
+          const s1 = clean(r[base + 3]), s2 = clean(r[base + 5]);
+          if (fixedCat) {
+            if (mid.toUpperCase() === 'VS') out.push({ cat: fixedCat, t1, s1, t2, s2 });
+          } else if (/^\d{2,4}$/.test(mid)) {
+            out.push({ cat: formatCatLabel(mid), t1, s1, t2, s2 });
+          }
+        }
+      }
+      return out;
+    }
+
+    function applySupercopaPhases(brackets, phaseMatches) {
+      const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const sameTeam = (a, b) => {
+        const na = norm(a), nb = norm(b);
+        return na && nb && (na === nb || na.includes(nb) || nb.includes(na));
+      };
+      const matchPair = (m, a, b) => (sameTeam(m.t1, a) && sameTeam(m.t2, b)) || (sameTeam(m.t1, b) && sameTeam(m.t2, a));
+      const orderRound = (prev, list) => {
+        if (!prev || !prev.length || !list.length) return list;
+        const used = new Set(), ordered = [];
+        for (let i = 0; i < prev.length; i += 2) {
+          const pA = prev[i], pB = prev[i + 1];
+          const candsA = pA ? [pA.t1, pA.t2].filter(Boolean) : [];
+          const candsB = pB ? [pB.t1, pB.t2].filter(Boolean) : [];
+          const idx = list.findIndex((m, mi) => !used.has(mi) &&
+            ((candsA.some(c => sameTeam(m.t1, c)) && candsB.some(c => sameTeam(m.t2, c))) ||
+             (candsA.some(c => sameTeam(m.t2, c)) && candsB.some(c => sameTeam(m.t1, c)))));
+          if (idx >= 0) { used.add(idx); ordered.push(list[idx]); }
+          else ordered.push(null);
+        }
+        list.forEach((m, mi) => {
+          if (!used.has(mi)) {
+            const emptyIdx = ordered.indexOf(null);
+            if (emptyIdx >= 0) ordered[emptyIdx] = m;
+            else ordered.push(m);
+          }
+        });
+        return ordered.map(x => x || { t1: '', s1: '', t2: '', s2: '' });
+      };
+      const winnerOf = (m) => {
+        if (!m || !m.t1 || !m.t2) return '';
+        const n1 = parseFloat(String(m.s1 || '').replace(',', '.')), n2 = parseFloat(String(m.s2 || '').replace(',', '.'));
+        if (!isNaN(n1) && !isNaN(n2) && n1 !== n2) return n1 > n2 ? m.t1 : m.t2;
+        return '';
+      };
+
+      for (const cat of Object.keys(brackets)) {
+        const b = brackets[cat];
+        const m16 = phaseMatches.r16[cat] || [];
+        b.dieciseis = b.dieciseis.map(m => {
+          const found = m16.find(x => matchPair(x, m.t1, m.t2));
+          if (!found) return m;
+          const swapped = !sameTeam(found.t1, m.t1);
+          return { t1: m.t1, s1: swapped ? found.s2 : found.s1, t2: m.t2, s2: swapped ? found.s1 : found.s2 };
+        });
+        const m8 = phaseMatches.r8.filter(x => x.cat === cat);
+        if (m8.length) b.octavos = orderRound(b.dieciseis, m8);
+        const m4 = phaseMatches.r4.filter(x => x.cat === cat);
+        if (m4.length) b.cuartos = orderRound(b.octavos, m4);
+        const m2 = phaseMatches.r2.filter(x => x.cat === cat);
+        if (m2.length) b.semis = orderRound(b.cuartos, m2);
+        const mf = phaseMatches.fin.find(x => x.cat === cat);
+        if (mf) b.final = { t1: mf.t1, s1: mf.s1, t2: mf.t2, s2: mf.s2, winner: winnerOf(mf) };
+      }
+    }
+
     function fechaNum(title) {
       const m = String(title || '').match(/FECHA\s+(\d+)/i);
       return m ? parseInt(m[1], 10) : 0;
@@ -657,18 +734,34 @@
         await Promise.all(infCopas.map(async t => {
           const isSuper = /SUPERCOPA/i.test(t.nombre);
           const bracketCats = isSuper ? ['2013', '2014', '2015', '2016', '2017', '2018', '2019', '2020'] : ['13', '14', '15', '16', '17', '18', '19', '20'];
-          const [premRows, qfRows, sfRows, finRows, ...catBracketRows] = await Promise.all([
-            fetchSheetCSV(t.tablasSid, 'sheet=PREMIOS').catch(() => []),
+          const superExtraTabs = isSuper ? [
+            ...bracketCats.map(c => `16avo${c.slice(-2)}`),
+            '8vo1315', '8vo1719', '8vo1416 (2)', '8vo1820', '4to x3', 'SEMI', 'FINAL'
+          ] : [];
+          const [premRows, qfRows, sfRows, finRows, ...restRows] = await Promise.all([
+            isSuper ? Promise.resolve([]) : fetchSheetCSV(t.tablasSid, 'sheet=PREMIOS').catch(() => []),
             isSuper ? Promise.resolve([]) : fetchSheetCSV(t.tablasSid, 'sheet=4TOO').catch(() => []),
             isSuper ? Promise.resolve([]) : fetchSheetCSV(t.tablasSid, 'sheet=SEMI ORO').catch(() => []),
             isSuper ? Promise.resolve([]) : fetchSheetCSV(t.tablasSid, 'sheet=FINAL').catch(() => []),
-            ...bracketCats.map(c => fetchSheetCSV(t.tablasSid, `sheet=${c}`).catch(() => []))
+            ...bracketCats.map(c => fetchSheetCSV(t.tablasSid, `sheet=${c}`).catch(() => [])),
+            ...superExtraTabs.map(st => fetchSheetCSV(t.tablasSid, `sheet=${encodeURIComponent(st)}`).catch(() => []))
           ]);
+          const catBracketRows = restRows.slice(0, bracketCats.length);
+          const extraRows = restRows.slice(bracketCats.length);
           const brackets = {};
           bracketCats.forEach((c, idx) => {
             const parsed = isSuper ? parseSupercopaBrackets(catBracketRows[idx]) : parseCopaBrackets(catBracketRows[idx]);
             if (parsed) brackets[c] = parsed;
           });
+          if (isSuper) {
+            const r16 = {};
+            bracketCats.forEach((c, idx) => { r16[c] = parseSupercopaPhaseMatches(extraRows[idx] || [], c); });
+            const r8 = [0,1,2,3].flatMap(i => parseSupercopaPhaseMatches(extraRows[bracketCats.length + i] || []));
+            const r4 = parseSupercopaPhaseMatches(extraRows[bracketCats.length + 4] || []);
+            const r2 = parseSupercopaPhaseMatches(extraRows[bracketCats.length + 5] || []);
+            const fin = parseSupercopaPhaseMatches(extraRows[bracketCats.length + 6] || []);
+            applySupercopaPhases(brackets, { r16, r8, r4, r2, fin });
+          }
           DATA.infantil.copas[t.nombre] = {
             isSuper,
             premios: isSuper ? [] : parseCopaPremios(premRows),
