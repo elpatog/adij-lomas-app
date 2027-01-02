@@ -908,7 +908,7 @@
       const infActiveNames = [...new Set(TORNEOS.filter(t => t.rama === 'INFANTIL' && t.activo).map(t => t.nombre))].join(' / ') || 'Torneo Apertura';
       const futActiveNames = [...new Set(TORNEOS.filter(t => t.rama === 'FUTSAL' && t.activo).map(t => t.nombre))].join(' / ') || 'Torneo de Verano';
 
-      const allClubNames = Object.keys(CRESTS_MAP);
+      const allClubNames = Object.keys(CREST_MAP);
       const ex1 = allClubNames.length ? allClubNames[Math.floor(Math.random() * allClubNames.length)] : 'La Loma';
       const ex2 = allClubNames.length > 1 ? allClubNames[Math.floor(Math.random() * allClubNames.length)] : 'Banfield';
 
