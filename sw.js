@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adij-lomas-v1';
+const CACHE_NAME = 'adij-lomas-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,14 +27,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Always try network first for Google Sheets / Drive live data
-  if (url.hostname.includes('google.com') || url.hostname.includes('googleusercontent.com')) {
+  // Always try network first for Google Sheets / Drive live data and HTML pages
+  if (url.hostname.includes('google.com') || url.hostname.includes('googleusercontent.com') || event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname === '/') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
+      fetch(event.request).then((networkRes) => {
+        if (networkRes && networkRes.status === 200 && event.request.method === 'GET') {
+          const clone = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkRes;
+      }).catch(() => caches.match(event.request))
     );
     return;
   }
-  // Cache-first with background refresh for static app shell & local crests
+  // Cache-first with background refresh for static assets & local crests
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request).then((networkRes) => {
