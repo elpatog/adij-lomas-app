@@ -1270,9 +1270,9 @@
                 </div>
               </div>` : ''}
             <div class="rounded-2xl overflow-hidden shadow-md border ${ct ? 'club-hero' : 'adij-header border-[#ccb51b]/60'}" style="${champStyle}">
-              <div class="px-4 py-2.5 flex items-center justify-between border-b border-white/15 bg-black/20">
-                <span class="text-base font-extrabold uppercase tracking-wider text-white/95">${escapeHtml(name)}</span>
-                <span class="text-sm font-extrabold adij-gold-text uppercase">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+              <div class="px-4 py-2.5 flex items-center justify-between gap-2 border-b border-white/15 bg-black/20">
+                <span class="text-sm font-extrabold uppercase tracking-wide text-white/95 truncate">${escapeHtml(name)}</span>
+                <span class="text-xs font-extrabold adij-gold-text uppercase whitespace-nowrap shrink-0">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
               </div>
               <div class="px-4 py-6 flex flex-col items-center justify-center text-center space-y-3">
                 <span class="px-4 py-1 rounded-full bg-[#ccb51b] text-[#001b49] text-sm font-black uppercase tracking-widest shadow">★ CAMPEÓN ★</span>
@@ -1335,11 +1335,12 @@
               </div>
             </div>` : ''}
           <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
-            <div class="px-4 py-3 flex items-center justify-between" style="background-color:#001b49;color:#ffffff;">
-              <span class="text-base font-extrabold uppercase tracking-wide">${escapeHtml(name)} · Campeones</span>
-              <span class="text-sm font-bold adij-gold-text">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
+            <div class="px-4 py-2.5 flex items-center justify-between gap-2" style="background-color:#001b49;color:#ffffff;">
+              <span class="text-sm font-extrabold uppercase tracking-wide truncate">${escapeHtml(name)}</span>
+              <span class="text-xs font-extrabold adij-gold-text uppercase whitespace-nowrap shrink-0">Cat. ${escapeHtml(formatCatLabel(state.copaCat))}</span>
             </div>
-            <div class="p-3.5">
+            <div class="p-3.5 space-y-3">
+              <div class="text-center"><span class="inline-block px-4 py-1 rounded-full bg-[#ccb51b] text-[#001b49] text-xs font-black uppercase tracking-widest shadow-sm">★ Campeones ★</span></div>
               ${catPremio ? `
                 <div class="grid grid-cols-3 gap-1.5">
                   ${[
@@ -1372,12 +1373,19 @@
       if (!isInf && futTourneys.length && !futTourneys.includes(state.futTourney)) state.futTourney = futTourneys[0];
       const activeTourneys = isInf ? infTourneys : (futTourneys.length ? futTourneys : ['Torneo de Verano']);
       const currentTourney = isInf ? state.infTourney : (state.futTourney || activeTourneys[0]);
+      const trophyFor = (tn) => {
+        if (/SUPERCOPA/i.test(tn)) return 'assets/trophies/supercopa.webp';
+        if (/INVIERNO/i.test(tn)) return 'assets/trophies/copa-invierno.webp';
+        if (!isInf || /VERANO/i.test(tn)) return 'assets/trophies/copa-categorias.webp';
+        return 'assets/trophies/general.webp';
+      };
       const tourneyBar = activeTourneys.length ? `
-        <div class="grid ${activeTourneys.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
+        <div class="grid ${activeTourneys.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-2">
           ${activeTourneys.map(tn => {
             const act = currentTourney === tn;
             const fn = isInf ? `setInfTourney(${jsArg(tn)})` : `state.futTourney=${jsArg(tn)};render()`;
-            return `<button onclick="${fn}" class="px-2 py-2 rounded-xl text-xs font-extrabold text-center truncate transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}">${escapeHtml(tn)}</button>`;
+            const tr = trophyFor(tn);
+            return `<button onclick="${fn}" class="relative overflow-hidden min-h-[50px] pl-3 pr-9 py-2 rounded-xl text-xs font-extrabold text-left leading-tight flex items-center transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}"><span class="relative z-10">${escapeHtml(tn)}</span><img src="${tr}" alt="" class="absolute right-1 -bottom-1 h-12 w-auto object-contain pointer-events-none select-none ${act ? 'opacity-45' : 'opacity-30'}" /></button>`;
           }).join('')}
         </div>` : '';
       if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
