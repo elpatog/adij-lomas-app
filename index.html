@@ -1102,26 +1102,39 @@
           <div id="search-results" class="${state.search.trim() ? '' : 'hidden'} mt-2 surf-card border rounded-2xl overflow-hidden shadow-lg"></div>
         </div>
 
-        <section class="adij-header rounded-3xl px-5 py-6 text-center shadow-md space-y-3 border border-[#ccb51b]/60">
-          <img src="assets/adij-logo.webp" alt="Escudo ADIJ Lomas" class="adij-crest-wrap w-36 h-36 mx-auto object-contain" />
-          <div>
-            <h1 class="text-2xl font-extrabold tracking-tight text-white leading-tight">ADIJ Lomas</h1>
-            <span class="inline-block mt-2 px-4 py-1 rounded-full text-sm font-extrabold tracking-wide uppercase bg-[#ccb51b] text-[#001b49] shadow-sm">
-              Temporada ${escapeHtml(CONFIG.TEMPORADA || '2026')}
-            </span>
+        <section class="adij-header rounded-3xl px-5 py-5 shadow-md space-y-3 border border-[#ccb51b]/60">
+          <div class="flex items-center justify-center gap-4">
+            <img src="assets/adij-logo.webp" alt="Escudo ADIJ Lomas" class="adij-crest-wrap w-20 h-20 object-contain shrink-0" />
+            <div class="text-left">
+              <h1 class="text-2xl font-extrabold tracking-tight text-white leading-tight">ADIJ Lomas</h1>
+              <span class="inline-block mt-1.5 px-3.5 py-0.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-[#ccb51b] text-[#001b49] shadow-sm">
+                Temporada ${escapeHtml(CONFIG.TEMPORADA || '2026')}
+              </span>
+            </div>
           </div>
-          <p class="text-sm font-medium text-white/95 leading-relaxed max-w-[350px] mx-auto">
+          <p class="text-sm font-medium text-white/95 text-center leading-relaxed max-w-[380px] mx-auto">
             Consultá tablas, copas y llaves, resultados fecha por fecha, fixture completo, boletines oficiales y reglamento de la liga.
           </p>
         </section>
 
-        <section class="space-y-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider txt-muted px-0.5">Elegí una rama</h2>
+        <button onclick="go('mapa')" class="w-full surf-card border rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm hover:opacity-95 transition text-left" style="border-left:4px solid #0063b1;">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl adij-primary-bg text-white flex items-center justify-center shrink-0 shadow-xs">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold txt-main uppercase tracking-wide leading-tight">Mapa de Canchas y Clubes</div>
+              <div class="text-xs font-semibold adij-accent-text mt-0.5">Ubicaciones de Fútbol Infantil y Futsal</div>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl adij-btn-primary text-xs font-bold shrink-0">Ver →</span>
+        </button>
 
+        <section class="space-y-3">
           <div class="surf-card border rounded-2xl p-4 space-y-3 shadow-sm" style="border-left:4px solid #1f497d;">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <div class="text-base font-extrabold txt-main uppercase tracking-wide leading-tight">FÚTBOL INFANTIL</div>
+                <div class="text-xl font-extrabold txt-main uppercase tracking-wide leading-tight">FÚTBOL INFANTIL</div>
                 <div class="text-xs font-semibold adij-accent-text mt-0.5">Historial de Campeonatos</div>
               </div>
               <button onclick="go('standings', {league:'infantil', zone:'A', cat:'GENERAL'})" class="px-3 py-1.5 rounded-xl adij-btn-primary text-xs font-bold shrink-0">Entrar →</button>
@@ -1143,7 +1156,7 @@
           <div class="surf-card border rounded-2xl p-4 space-y-3 shadow-sm" style="border-left:4px solid #002657;">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <div class="text-base font-extrabold txt-main uppercase tracking-wide leading-tight">FUTSAL</div>
+                <div class="text-xl font-extrabold txt-main uppercase tracking-wide leading-tight">FUTSAL</div>
                 <div class="text-xs font-semibold adij-accent-text mt-0.5">${escapeHtml(futActiveNames)}</div>
               </div>
               <button onclick="go('standings', {league:'futsal', zone:'1', cat:'GENERAL'})" class="px-3 py-1.5 rounded-xl adij-btn-primary text-xs font-bold shrink-0">Entrar →</button>
@@ -1706,6 +1719,25 @@
         </div>`;
     }
 
+    function renderMapa() {
+      const isInf = state.docsBranch === 'infantil';
+      const mid = isInf ? '1Vu5kA9-Y_1t-BoZSM6X5b8T5gM0oDVnL' : '1piVeFcg5TTWwEHiVLVHsO02P5oQVtss';
+      const embedUrl = `https://www.google.com/maps/d/embed?mid=${mid}`;
+      const openUrl = `https://www.google.com/maps/d/viewer?mid=${mid}`;
+      return `
+        <div class="space-y-3">
+          <div class="relative flex items-center justify-between">
+            <button onclick="goBack()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full surf-card border text-xs font-bold shadow-sm">← Volver</button>
+            <h2 class="text-[23px] font-extrabold uppercase tracking-wider text-center">Mapa</h2>
+            <a href="${escapeHtml(openUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold adij-accent-text">Maps ↗</a>
+          </div>
+          ${renderDocsBranchSwitch()}
+          <div class="surf-card border rounded-2xl overflow-hidden shadow-sm">
+            <iframe src="${escapeHtml(embedUrl)}" class="w-full h-[66vh] border-0 bg-white" title="Mapa de Clubes ADIJ Lomas" loading="lazy"></iframe>
+          </div>
+        </div>`;
+    }
+
     function getClubMatchHistory(league, zone, clubName) {
       const out = [];
       const blocks = league === 'infantil'
@@ -1852,10 +1884,16 @@
 
       return `
         <div id="club-page-wrap" class="club-themed space-y-4" style="${clubThemeStyleAttr(theme)}">
-          <button onclick="goBack()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full surf-card border club-back-btn text-sm font-bold shadow-sm">
-            <svg class="w-4 h-4 adij-accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
-            <span>Volver</span>
-          </button>
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="goBack()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full surf-card border club-back-btn text-sm font-bold shadow-sm">
+              <svg class="w-4 h-4 adij-accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+              <span>Volver</span>
+            </button>
+            <button onclick="go('mapa', {docsBranch:'${league}'})" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full surf-card border club-back-btn text-xs font-extrabold adij-accent-text shadow-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Ver en Mapa</span>
+            </button>
+          </div>
           <div class="club-hero flex items-center gap-3.5 rounded-2xl p-4 shadow-md">
             <div class="w-[70px] h-[70px] rounded-2xl bg-white shadow-md flex items-center justify-center p-1.5 shrink-0">${crestHtml(name, 56)}</div>
             <div class="min-w-0">
@@ -1910,6 +1948,7 @@
       else if (state.page === 'fixture') main.innerHTML = renderFixture();
       else if (state.page === 'boletines') main.innerHTML = renderBoletines();
       else if (state.page === 'reglamento') main.innerHTML = renderReglamento();
+      else if (state.page === 'mapa') main.innerHTML = renderMapa();
       else if (state.page === 'club') main.innerHTML = renderClubPage();
 
       const activeTab = state.page === 'club' ? state.prevPage : state.page;
