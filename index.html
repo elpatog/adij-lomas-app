@@ -97,7 +97,8 @@
       .outer-wrap { padding: 0 !important; }
       .app-shell { max-width: 100% !important; height: 100vh; height: 100dvh; border-radius: 0 !important; border: none !important; box-shadow: none !important; }
       .app-shell > header { padding-left: max(1rem, calc((100% - 960px) / 2)) !important; padding-right: max(1rem, calc((100% - 960px) / 2)) !important; }
-      .app-main { padding-left: max(1rem, calc((100% - 960px) / 2)) !important; padding-right: max(1rem, calc((100% - 960px) / 2)) !important; }
+      .app-main { padding-left: max(1rem, calc((100% - 960px) / 2)) !important; padding-right: max(1rem, calc((100% - 960px) / 2)) !important; scrollbar-width: none; -ms-overflow-style: none; }
+      .app-main::-webkit-scrollbar { display: none; }
       .adij-bottom-nav { padding-left: max(0.5rem, calc((100% - 960px) / 2)) !important; padding-right: max(0.5rem, calc((100% - 960px) / 2)) !important; }
     }
     .bracket-scroll { scroll-snap-type: x mandatory; scroll-padding-left: 12px; }
@@ -655,8 +656,18 @@
       };
       const winnerOf = (m) => {
         if (!m || !m.t1 || !m.t2) return '';
-        const n1 = parseFloat(String(m.s1 || '').replace(',', '.')), n2 = parseFloat(String(m.s2 || '').replace(',', '.'));
-        if (!isNaN(n1) && !isNaN(n2) && n1 !== n2) return n1 > n2 ? m.t1 : m.t2;
+        const parseScore = (s) => {
+          const str = String(s || '').trim();
+          const pen = str.match(/\((\d+)\)/);
+          const reg = str.replace(/\(.*?\)/g, '').trim();
+          const n = parseFloat(reg.replace(',', '.'));
+          return { n: isNaN(n) ? null : n, p: pen ? parseInt(pen[1], 10) : null };
+        };
+        const a = parseScore(m.s1), b = parseScore(m.s2);
+        if (a.n !== null && b.n !== null) {
+          if (a.n !== b.n) return a.n > b.n ? m.t1 : m.t2;
+          if (a.p !== null && b.p !== null && a.p !== b.p) return a.p > b.p ? m.t1 : m.t2;
+        }
         return '';
       };
 
@@ -1255,7 +1266,7 @@
                 <span class="text-[10px] font-bold opacity-90">Cat. ${escapeHtml(formatCatLabel(state.copaCat))} · Deslizá →</span>
               </div>
               <div class="p-3 overflow-x-auto no-scrollbar bracket-scroll">
-                <div class="flex items-stretch gap-3 w-full">
+                <div class="flex items-stretch gap-3 w-full pr-3">
                   <div class="bracket-col flex flex-col gap-2">
                     <div class="text-[9px] font-extrabold uppercase tracking-wider txt-muted text-center pb-0.5">16avos</div>
                     <div class="flex flex-col justify-between gap-2 flex-1">
