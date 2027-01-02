@@ -189,8 +189,8 @@
 
       <header class="adij-header px-3.5 py-2 sticky top-0 z-30 shadow-md flex items-center justify-between gap-2.5">
         <button onclick="go('home')" class="flex items-center gap-2.5 text-left min-w-0 group">
-          <img src="assets/adij-logo.webp" alt="Escudo ADIJ Lomas" class="adij-crest-wrap w-9 h-9 object-contain shrink-0 transition-transform group-active:scale-95" />
-          <div class="font-extrabold text-[19px] leading-none tracking-tight text-white truncate">ADIJ LOMAS</div>
+          <img src="assets/adij-logo.webp" alt="Escudo ADIJ Lomas" class="adij-crest-wrap w-[2.5rem] h-[2.5rem] object-contain shrink-0 transition-transform group-active:scale-95" />
+          <div class="font-extrabold text-[24px] leading-none text-white truncate">ADIJ LOMAS</div>
         </button>
         <div class="flex items-center gap-1.5 shrink-0">
           <a href="https://www.instagram.com/adijlomas/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-white border border-white/20 shadow-sm hover:opacity-95 transition" style="background:linear-gradient(135deg,rgba(193,53,132,0.88),rgba(225,48,108,0.88),rgba(245,96,64,0.85));">
@@ -1181,8 +1181,8 @@
     function renderLeagueSwitch() {
       return `
         <div class="grid grid-cols-2 p-1.5 rounded-2xl surf-card border gap-1.5 shadow-sm">
-          <button onclick="setLeague('infantil')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.league === 'infantil' ? 'adij-switch-active' : 'txt-muted'}">FÚTBOL INFANTIL</button>
-          <button onclick="setLeague('futsal')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.league === 'futsal' ? 'adij-switch-active' : 'txt-muted'}">FUTSAL</button>
+          <button onclick="setLeague('infantil')" class="py-3 px-1 rounded-xl text-[17px] font-extrabold uppercase tracking-wide transition ${state.league === 'infantil' ? 'adij-switch-active' : 'txt-muted'}">FÚTBOL INFANTIL</button>
+          <button onclick="setLeague('futsal')" class="py-3 px-1 rounded-xl text-[17px] font-extrabold uppercase tracking-wide transition ${state.league === 'futsal' ? 'adij-switch-active' : 'txt-muted'}">FUTSAL</button>
         </div>`;
     }
 
@@ -1374,22 +1374,26 @@
       const activeTourneys = isInf ? infTourneys : (futTourneys.length ? futTourneys : ['Torneo de Verano']);
       const currentTourney = isInf ? state.infTourney : (state.futTourney || activeTourneys[0]);
       const trophyFor = (tn) => {
-        if (/SUPERCOPA/i.test(tn)) return 'assets/trophies/supercopa.webp';
-        if (/INVIERNO/i.test(tn)) return 'assets/trophies/copa-invierno.webp';
-        if (!isInf || /VERANO/i.test(tn)) return 'assets/trophies/copa-categorias.webp';
-        return 'assets/trophies/general.webp';
+        if (/SUPERCOPA/i.test(tn)) return { src: 'assets/trophies/supercopa.webp', bottom: '-2.9rem' };
+        if (/INVIERNO/i.test(tn)) return { src: 'assets/trophies/copa-invierno.webp', bottom: '-3.8rem' };
+        if (!isInf || /VERANO/i.test(tn)) return { src: 'assets/trophies/copa-categorias.webp', bottom: '-3.8rem' };
+        return { src: 'assets/trophies/general.webp', bottom: '-3.8rem' };
       };
       const tourneyBar = activeTourneys.length ? `
         <div class="grid ${activeTourneys.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-2">
           ${activeTourneys.map(tn => {
             const act = currentTourney === tn;
+            const isCopa = /COPA|SUPERCOPA|INVIERNO/i.test(tn);
             const fn = isInf ? `setInfTourney(${jsArg(tn)})` : `state.futTourney=${jsArg(tn)};render()`;
             const tr = trophyFor(tn);
-            return `<button onclick="${fn}" class="relative overflow-hidden min-h-[50px] pl-3 pr-9 py-2 rounded-xl text-xs font-extrabold text-left leading-tight flex items-center transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}"><span class="relative z-10">${escapeHtml(tn)}</span><img src="${tr}" alt="" class="absolute right-1 -bottom-1 h-12 w-auto object-contain pointer-events-none select-none ${act ? 'opacity-45' : 'opacity-30'}" /></button>`;
+            const copaStyle = !act && isCopa
+              ? 'border-color:rgba(204,181,27,0.48);background:linear-gradient(135deg,rgba(204,181,27,0.14),rgba(204,181,27,0.03));'
+              : (act && isCopa ? 'border-color:#ccb51b;' : '');
+            return `<button onclick="${fn}" style="${copaStyle}" class="relative overflow-hidden min-h-[54px] pl-3 pr-12 py-2 rounded-xl text-[13px] font-extrabold text-left leading-tight flex items-center transition ${act ? 'adij-chip-active' : 'surf-card border txt-main'}"><span class="relative z-10">${escapeHtml(tn)}</span><img src="${tr.src}" alt="" style="height:7rem;right:-0.75rem;bottom:${tr.bottom};" class="absolute w-auto object-contain pointer-events-none select-none transition-opacity ${act ? 'opacity-100' : 'opacity-30'}" /></button>`;
           }).join('')}
         </div>` : '';
       if (isInf && DATA.infantil.copas && DATA.infantil.copas[state.infTourney]) {
-        return `<h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Torneos</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}`;
+        return `<h2 class="text-[23px] font-extrabold uppercase tracking-wider text-center">Torneos</h2>${renderLeagueSwitch()}${tourneyBar}${renderCopaView(state.infTourney, DATA.infantil.copas[state.infTourney])}`;
       }
       const zones = isInf ? ['A','B','C','D'] : Object.keys(DATA.futsal.grupos);
       let cats = [], rows = [];
@@ -1409,7 +1413,7 @@
       const activeDc = divColor(state.zone);
 
       return `
-        <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Torneos</h2>
+        <h2 class="text-[23px] font-extrabold uppercase tracking-wider text-center">Torneos</h2>
         ${renderLeagueSwitch()}
         ${tourneyBar}
         <div class="grid ${isInf ? 'grid-cols-4' : (zones.length === 4 ? 'grid-cols-4' : 'grid-cols-2')} gap-2">
@@ -1564,7 +1568,7 @@
 
       return `
         <div class="space-y-3">
-        <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Resultados</h2>
+        <h2 class="text-[23px] font-extrabold uppercase tracking-wider text-center">Resultados</h2>
         ${renderLeagueSwitch()}
         <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
           ${groups.map(g => {
@@ -1605,7 +1609,7 @@
 
       return `
         <div class="space-y-3">
-        <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Fixture</h2>
+        <h2 class="text-[23px] font-extrabold uppercase tracking-wider text-center">Fixture</h2>
         ${renderLeagueSwitch()}
         <div class="grid ${isInf ? 'grid-cols-4' : (groups.length === 4 ? 'grid-cols-4' : 'grid-cols-3')} gap-2">
           ${groups.map(g => {
@@ -1635,8 +1639,8 @@
     function renderDocsBranchSwitch() {
       return `
         <div class="grid grid-cols-2 p-1.5 rounded-2xl surf-card border gap-1.5 shadow-sm">
-          <button onclick="setDocsBranch('infantil')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.docsBranch==='infantil'?'adij-switch-active':'txt-muted'}">FÚTBOL INFANTIL</button>
-          <button onclick="setDocsBranch('futsal')" class="py-3 px-1 rounded-xl text-[15px] font-extrabold uppercase tracking-wide transition ${state.docsBranch==='futsal'?'adij-switch-active':'txt-muted'}">FUTSAL</button>
+          <button onclick="setDocsBranch('infantil')" class="py-3 px-1 rounded-xl text-[17px] font-extrabold uppercase tracking-wide transition ${state.docsBranch==='infantil'?'adij-switch-active':'txt-muted'}">FÚTBOL INFANTIL</button>
+          <button onclick="setDocsBranch('futsal')" class="py-3 px-1 rounded-xl text-[17px] font-extrabold uppercase tracking-wide transition ${state.docsBranch==='futsal'?'adij-switch-active':'txt-muted'}">FUTSAL</button>
         </div>`;
     }
 
@@ -1673,7 +1677,7 @@
       return `
         <div class="space-y-3">
           <div class="relative flex items-center justify-center">
-            <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Boletines</h2>
+            <h2 class="text-[23px] font-extrabold uppercase tracking-wider text-center">Boletines</h2>
             <a href="${escapeHtml(folderUrl)}" target="_blank" rel="noopener noreferrer" class="absolute right-0 text-xs font-extrabold adij-accent-text">Drive ↗</a>
           </div>
           ${renderDocsBranchSwitch()}
@@ -1691,7 +1695,7 @@
       return `
         <div class="space-y-3">
           <div class="relative flex items-center justify-center">
-            <h2 class="text-xl font-extrabold uppercase tracking-wider text-center">Reglamento</h2>
+            <h2 class="text-[23px] font-extrabold uppercase tracking-wider text-center">Reglamento</h2>
             <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="absolute right-0 text-xs font-extrabold adij-accent-text">Abrir ↗</a>
           </div>
           ${renderDocsBranchSwitch()}
